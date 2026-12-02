@@ -120,7 +120,7 @@ function renderItem(item) {
     <div class="detalhe">
       ${linhas.length ? `<table>${linhas.map(l => `
         <tr class="${l.barato ? 'barato' : ''}">
-          <td class="loja">${l.barato ? '★ ' : ''}${esc(curto(l.loja_nome))}
+          <td class="loja">${l.barato ? '<span class="selo-barato">★ mais barato</span>' : ''}${esc(curto(l.loja_nome))}
             <small>${esc(l.nome)} · ${ddmm(l.data)}${l.origem === 'placa' ? ' <span class="selo">oferta</span>' : ''}</small></td>
           <td class="preco">${brl(l.preco)}${l.unidade === 'KG' ? '<small>/kg</small>' : ''}</td>
         </tr>`).join('')}</table>` : '<p class="sem">Ainda sem preço registrado.</p>'}

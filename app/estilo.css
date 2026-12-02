@@ -77,7 +77,14 @@ main { max-width: 640px; margin: 0 auto; padding: 12px; }
 .detalhe .loja small { display: block; color: var(--cinza); font-size: .78rem; margin-top: 2px; }
 .detalhe .preco { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; padding-left: 10px; }
 .detalhe .preco small { font-weight: 400; color: var(--cinza); }
-.detalhe tr.barato .loja, .detalhe tr.barato .preco { color: var(--verde); }
+.detalhe tr.barato td { background: var(--verde-claro); border-bottom-color: transparent; }
+.detalhe tr.barato .loja { color: var(--verde); font-weight: 600; border-radius: 10px 0 0 10px; padding-left: 10px; box-shadow: inset 4px 0 0 var(--verde); }
+.detalhe tr.barato .preco { color: var(--verde); font-size: 1.1rem; border-radius: 0 10px 10px 0; padding-right: 10px; }
+.selo-barato {
+  display: block; width: fit-content; margin-bottom: 3px;
+  font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+  color: #fff; background: var(--verde); border-radius: 4px; padding: 1px 6px;
+}
 .selo {
   display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase;
   color: #fff; background: var(--oferta); border-radius: 4px; padding: 1px 5px; letter-spacing: .03em;
