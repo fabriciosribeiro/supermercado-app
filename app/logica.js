@@ -12,12 +12,32 @@ export function normalizar(s) {
 const singular = w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
 const palavras = s => normalizar(s).split(' ').filter(Boolean).map(singular).join(' ');
 
+// Palavras que transformam o item em outro produto ("leite em pó" não é "leite").
+const VARIANTES = ['po', 'condensado', 'coco', 'fermentado'];
+
+// Como a gente fala → categoria da base (chaves já normalizadas e no singular).
+const SINONIMOS = {
+  'quiboa': 'agua sanitaria',
+  'coxa': 'frango',
+  'coxinha da asa': 'frango',
+  'coxinha da assa': 'frango',
+  'coxinha das asa': 'frango',
+  'coxinha das assa': 'frango',
+  'plastico filme': 'filme pvc',
+  'sabao liquido': 'lava roupa',
+  'coloral': 'colorau',
+  'espuma magica': 'esponja',
+};
+
 function categoriaDoTexto(texto, produtos) {
-  const t = ' ' + palavras(texto) + ' ';
+  let t = ' ' + palavras(texto) + ' ';
+  for (const [de, para] of Object.entries(SINONIMOS)) t = t.replace(' ' + de + ' ', ' ' + para + ' ');
+  const variantes = VARIANTES.filter(v => t.includes(' ' + v + ' '));
   let melhor = null;
   for (const cat of new Set(produtos.map(p => p.categoria).filter(Boolean))) {
     const c = palavras(cat);
-    if (c && t.includes(' ' + c + ' ') && (!melhor || c.length > palavras(melhor).length)) melhor = cat;
+    if (variantes.some(v => !(' ' + c + ' ').includes(' ' + v + ' '))) continue;
+    if (c && t.includes(' ' + c + ' ') &&(!melhor || c.length > palavras(melhor).length)) melhor = cat;
   }
   return melhor;
 }

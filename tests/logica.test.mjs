@@ -90,3 +90,25 @@ test('sugestoes traz categorias antes de produtos e termos, máx 8', () => {
   assert.ok(s.some(x => x.tipo === 'termo'));
   assert.ok(sugestoes('a', produtos, []).length <= 8);
 });
+
+test('texto livre com palavra que muda o produto não cai na categoria genérica', () => {
+  const ps = [...produtos, { produto_id: 'l1', nome: 'Leite UHT Integral', categoria: 'Leite' }];
+  assert.deepEqual(resolverItem({ texto: 'Leite em pó' }, ps), []);
+  assert.deepEqual(resolverItem({ texto: 'leite condensado' }, ps), []);
+  assert.deepEqual(resolverItem({ texto: 'leite integral' }, ps), ['l1']);
+});
+
+test('sinônimos do dia a dia casam com a categoria da base', () => {
+  const ps = [
+    { produto_id: 'a', nome: 'Água Sanitária Qualybril', categoria: 'Água sanitária' },
+    { produto_id: 'f', nome: 'Coxa de Frango', categoria: 'Frango' },
+    { produto_id: 'v', nome: 'Filme PVC', categoria: 'Filme PVC' },
+    { produto_id: 'l', nome: 'Lava-Roupas Líquido', categoria: 'Lava-roupas' },
+    { produto_id: 'c', nome: 'Colorau', categoria: 'Colorau' },
+    { produto_id: 'e', nome: 'Esponja Mágica', categoria: 'Esponja' },
+  ];
+  for (const [texto, id] of [['Quiboa', 'a'], ['Coxas', 'f'], ['Coxinha das assas', 'f'], ['Plástico filme', 'v'],
+    ['Sabão líquido', 'l'], ['Coloral', 'c'], ['Espuma mágica', 'e']]) {
+    assert.deepEqual(resolverItem({ texto }, ps), [id], texto);
+  }
+});
