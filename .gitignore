@@ -3,3 +3,4 @@ dados/
 .superpowers/
 node_modules/
 _scratch/
+supabase/.temp/
