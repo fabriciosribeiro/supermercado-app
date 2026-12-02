@@ -144,3 +144,4 @@ h2 { font-size: 1rem; margin: 20px 2px 8px; }
 .busca:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px var(--verde-claro); }
 .busca:not(:placeholder-shown) { border-color: var(--verde); }
 [hidden] { display: none !important; }
+a.renomear { text-decoration: none; }

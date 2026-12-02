@@ -12,7 +12,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create table if not exists public.lojas (
-  loja_id text primary key, nome text not null, rede text, endereco text
+  loja_id text primary key, nome text not null, rede text, endereco text,
+  mapa text -- link do Google Maps, mostrado no botão 🗺️ ao lado de 'Estou no:'
 );
 create table if not exists public.produtos (
   produto_id text primary key, nome text not null, categoria text, marca text, ean text

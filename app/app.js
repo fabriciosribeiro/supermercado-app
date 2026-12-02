@@ -120,6 +120,9 @@ function renderLista() {
   }
   sel.value = lojaId;
   $('#renomear').hidden = !lojaId;
+  const mapa = lojas.find(l => l.loja_id === lojaId)?.mapa ?? '';
+  $('#mapa').hidden = !/^https:\/\//.test(mapa);
+  if (!$('#mapa').hidden) $('#mapa').href = mapa;
   $('#vazio').hidden = estado.itens.length > 0;
   $('#nada').hidden = !busca.trim() || itens.length > 0;
   $('#limpar').hidden = pegos.length === 0;

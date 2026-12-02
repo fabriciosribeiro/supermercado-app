@@ -28,7 +28,7 @@ async function tudo(tabela, colunas) {
 
 export async function carregarBase() {
   const [lojas, produtos, precos] = await Promise.all([
-    tudo('lojas', 'loja_id,nome'),
+    tudo('lojas', 'loja_id,nome,mapa'),
     tudo('produtos', 'produto_id,nome,categoria,marca'),
     tudo('precos', 'produto_id,loja_id,data,preco,unidade,origem'),
   ]);
