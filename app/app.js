@@ -13,7 +13,10 @@ const estado = { base: null, itens: [], termos: [], abertos: new Set(), assinatu
 
 function lerChave() {
   const m = location.hash.match(/chave=([^&]+)/);
-  if (m) localStorage.setItem('chave', decodeURIComponent(m[1]));
+  if (m) {
+    try { localStorage.setItem('chave', decodeURIComponent(m[1])); }
+    catch { return null; } // link cortado/malformado
+  }
   return localStorage.getItem('chave');
 }
 
@@ -273,4 +276,4 @@ async function carregarFotos() {
 // Abrir outro link (#chave=...) numa aba já aberta: recomeça com a chave nova.
 window.addEventListener('hashchange', () => location.reload());
 
-inicio();
+inicio().catch(() => aviso('Algo deu errado ao abrir a lista. Recarregue a página.'));

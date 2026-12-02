@@ -1,5 +1,6 @@
 // Acesso ao Supabase. Toda chamada leva o header x-chave, conferido pelas políticas RLS.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+// supabase-js 2.49.1 servido do próprio repositório (app/vendor), carregado em index.html.
+const { createClient } = globalThis.supabase;
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 let sb;
