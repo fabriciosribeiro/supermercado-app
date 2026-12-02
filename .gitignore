@@ -1,0 +1,5 @@
+.env
+dados/
+.superpowers/
+node_modules/
+_scratch/
