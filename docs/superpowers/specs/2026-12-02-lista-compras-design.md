@@ -3,7 +3,7 @@
 Data: 2026-12-02 · Tamanho: projeto pequeno
 
 ## Intenção
-Página web para celular, usada por Fabrício e esposa, com **uma lista de compras compartilhada**. Ao incluir itens que já têm histórico de preço (cupons NFC-e e placas de gôndola de Manaus), a página mostra as lojas com registro e qual é a mais barata. Uso pessoal, para testar a ideia e alimentar a base; em algumas semanas o projeto será retomado para escalar (app, usuários).
+Página web para celular, usada por duas pessoas da mesma casa, com **uma lista de compras compartilhada**. Ao incluir itens que já têm histórico de preço (cupons NFC-e e placas de gôndola), a página mostra as lojas com registro e qual é a mais barata. Uso pessoal, para testar a ideia e alimentar a base; em algumas semanas o projeto será retomado para escalar (app, usuários).
 
 ## Metas
 - Lista compartilhada entre 2 celulares, sem login (link com chave).
@@ -24,7 +24,7 @@ Login/usuários, várias listas, extração automática de foto na página, pre�
 
 ## Abordagens consideradas
 1. **GitHub Pages + Supabase novo (escolhida).** Grátis, contas já logadas, link fixo, base reaproveitável no futuro app.
-2. Página como artifact do Claude com extração automática — descartada: esposa não tem conta Claude.
+2. Página como artifact do Claude com extração automática — descartada: nem todos os usuários têm conta Claude.
 3. Servidor local + túnel — descartada: PC precisaria ficar ligado.
 4. Google Sheets como base — descartada: lento/desajeitado no celular.
 5. Reusar o projeto Supabase existente "pe-no-freio" — descartada: mistura projetos.
