@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Lista da casa</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+  <link rel="stylesheet" href="app/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>🛒 Lista da casa</h1>
+    <nav>
+      <button data-aba="lista" class="ativa">Lista</button>
+      <button data-aba="fotos">Fotos</button>
+    </nav>
+  </header>
+
+  <main id="aviso" class="aviso" hidden></main>
+
+  <main id="aba-lista" hidden>
+    <form id="form-add" class="add" autocomplete="off">
+      <input id="campo" type="text" placeholder="+ adicionar item…" enterkeyhint="done" aria-label="Adicionar item">
+      <ul id="sugestoes" class="sugestoes" hidden></ul>
+    </form>
+    <p id="resumo" class="resumo"></p>
+    <ul id="itens" class="itens"></ul>
+    <p id="vazio" class="vazio" hidden>Lista vazia. Digite acima o que precisa comprar.</p>
+    <button id="limpar" class="limpar" hidden>Limpar comprados</button>
+    <p class="rodape">Você é <b id="eu"></b> · <a href="#" id="trocar-nome">trocar</a></p>
+  </main>
+
+  <main id="aba-fotos" hidden>
+    <form id="form-foto" class="foto-form">
+      <fieldset class="tipo">
+        <label><input type="radio" name="tipo" value="cupom" checked> Cupom</label>
+        <label><input type="radio" name="tipo" value="placa"> Placa / etiqueta</label>
+      </fieldset>
+      <label>Loja
+        <select id="loja-foto"></select>
+      </label>
+      <input id="loja-outra" type="text" placeholder="Nome da loja" hidden>
+      <label>Observação (opcional)
+        <input id="obs-foto" type="text" placeholder="ex.: oferta só quarta e quinta">
+      </label>
+      <label class="arquivo">📷 Escolher ou tirar foto(s)
+        <input id="arquivo-foto" type="file" accept="image/*" multiple>
+      </label>
+      <p id="status-foto" class="status"></p>
+    </form>
+    <h2>Fotos enviadas</h2>
+    <ul id="fotos" class="fotos"></ul>
+  </main>
+
+  <dialog id="dlg-nome">
+    <form method="dialog" id="form-nome">
+      <p>Quem é você?</p>
+      <input id="campo-nome" type="text" required maxlength="20" placeholder="Seu nome">
+      <button>OK</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app/app.js"></script>
+</body>
+</html>
