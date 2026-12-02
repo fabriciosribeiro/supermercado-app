@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja } from '../app/logica.js';
+import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica } from '../app/logica.js';
 
 const lojas = [
   { loja_id: 'a', nome: 'Loja A' },
@@ -126,4 +126,10 @@ test('separarPorLoja: itens com preço na loja escolhida primeiro, com o mais ba
   assert.equal(r.naLoja[0].melhor.loja_id, 'b');
   assert.equal(r.naLoja[1].melhor.loja_id, 'a');
   assert.deepEqual(r.fora.map(i => i.id), [3, 4]);
+});
+
+test('ordenarAlfabetica ordena pelo texto ignorando acento e caixa, sem alterar a entrada', () => {
+  const itens = [{ texto: 'pão' }, { texto: 'Água sanitária' }, { texto: 'maçã' }, { texto: 'Banana' }];
+  assert.deepEqual(ordenarAlfabetica(itens).map(i => i.texto), ['Água sanitária', 'Banana', 'maçã', 'pão']);
+  assert.equal(itens[0].texto, 'pão');
 });

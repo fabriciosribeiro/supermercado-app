@@ -121,3 +121,7 @@ export function separarPorLoja(itens, lojaId, produtos, precos, lojas) {
   }
   return { naLoja, fora };
 }
+
+export function ordenarAlfabetica(itens) {
+  return [...itens].sort((a, b) => String(a.texto).localeCompare(String(b.texto), 'pt-BR', { sensitivity: 'base' }));
+}

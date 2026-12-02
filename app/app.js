@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja } from './logica.js';
+import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica } from './logica.js';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -95,8 +95,9 @@ function linhasDo(item) {
 function renderLista() {
   const { produtos, precos, lojas } = estado.base;
   const ul = $('#itens');
-  const pendentes = estado.itens.filter(i => !i.pego_por);
-  const pegos = estado.itens.filter(i => i.pego_por);
+  const itens = ordenarAlfabetica(estado.itens);
+  const pendentes = itens.filter(i => !i.pego_por);
+  const pegos = itens.filter(i => i.pego_por);
   const lojaId = localStorage.getItem('estou') || '';
   const nomeLoja = curto(lojas.find(l => l.loja_id === lojaId)?.nome ?? '');
   if (lojaId && nomeLoja) {
