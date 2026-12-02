@@ -46,7 +46,7 @@ const faltando = [...new Set(precos.map(p => p.produto_id))].filter(k => !cats[k
 if (faltando.length) throw new Error('Sem categoria em dados/categorias.json: ' + faltando.join(', '));
 
 // Nomes curtos para caber na tela do celular.
-const APELIDO = { db_hiper_parque_dez: 'DB da Lindon Johnson', rufino_tancredo: 'Rufino da Tancredo', rufino_lindoso: 'Baratão da Carne da José Lindoso' };
+const APELIDO = { db_hiper_parque_dez: 'DB da Lindon Johnson', rufino_tancredo: 'Baratão da Carne da Tancredo', rufino_lindoso: 'Baratão da Carne da José Lindoso' };
 await upsert('lojas', dados.lojas.map(({ loja_id, nome, rede, endereco }) => ({ loja_id, nome: APELIDO[loja_id] ?? nome, rede, endereco })), 'loja_id');
 await upsert('produtos', Object.entries(cats).map(([produto_id, [nome, categoria, marca]]) => ({
   produto_id, nome, categoria, marca, ean: produto_id.startsWith('d:') ? null : produto_id,
