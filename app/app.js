@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica } from './logica.js';
+import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens } from './logica.js';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -95,7 +95,8 @@ function linhasDo(item) {
 function renderLista() {
   const { produtos, precos, lojas } = estado.base;
   const ul = $('#itens');
-  const itens = ordenarAlfabetica(estado.itens);
+  const busca = $('#busca').value;
+  const itens = ordenarAlfabetica(filtrarItens(estado.itens, busca));
   const pendentes = itens.filter(i => !i.pego_por);
   const pegos = itens.filter(i => i.pego_por);
   const lojaId = localStorage.getItem('estou') || '';
@@ -120,6 +121,7 @@ function renderLista() {
   sel.value = lojaId;
   $('#renomear').hidden = !lojaId;
   $('#vazio').hidden = estado.itens.length > 0;
+  $('#nada').hidden = !busca.trim() || itens.length > 0;
   $('#limpar').hidden = pegos.length === 0;
 
   const resumo = resumoLojas(estado.itens, produtos, precos, lojas);
@@ -329,3 +331,5 @@ $('#renomear').addEventListener('click', async e => {
     alert('Não consegui salvar. Verifique a internet.');
   }
 });
+
+$('#busca').addEventListener('input', () => renderLista());

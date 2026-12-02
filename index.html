@@ -29,8 +29,10 @@
       <select id="estou"><option value="">Toda a lista (sem loja)</option></select>
       <button type="button" id="renomear" class="renomear" hidden aria-label="Editar nome da loja">✏️</button>
     </label>
+    <input id="busca" class="busca" type="search" placeholder="🔍 procurar na lista…" aria-label="Procurar na lista">
     <p id="resumo" class="resumo"></p>
     <ul id="itens" class="itens"></ul>
+    <p id="nada" class="vazio" hidden>Nenhum item da lista com esse nome.</p>
     <p id="vazio" class="vazio" hidden>Lista vazia. Digite acima o que precisa comprar.</p>
     <button id="limpar" class="limpar" hidden>Limpar comprados</button>
     <p class="rodape">Você é <b id="eu"></b> · <a href="#" id="trocar-nome">trocar</a></p>

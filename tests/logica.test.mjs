@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica } from '../app/logica.js';
+import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens } from '../app/logica.js';
 
 const lojas = [
   { loja_id: 'a', nome: 'Loja A' },
@@ -132,4 +132,11 @@ test('ordenarAlfabetica ordena pelo texto ignorando acento e caixa, sem alterar 
   const itens = [{ texto: 'pão' }, { texto: 'Água sanitária' }, { texto: 'maçã' }, { texto: 'Banana' }];
   assert.deepEqual(ordenarAlfabetica(itens).map(i => i.texto), ['Água sanitária', 'Banana', 'maçã', 'pão']);
   assert.equal(itens[0].texto, 'pão');
+});
+
+test('filtrarItens acha pelo texto ignorando acento e caixa; busca vazia devolve tudo', () => {
+  const itens = [{ texto: 'Pão francês' }, { texto: 'Sabão em pó' }, { texto: 'Maçã' }];
+  assert.deepEqual(filtrarItens(itens, 'SABAO').map(i => i.texto), ['Sabão em pó']);
+  assert.deepEqual(filtrarItens(itens, 'ao').map(i => i.texto), ['Pão francês', 'Sabão em pó']);
+  assert.equal(filtrarItens(itens, '  ').length, 3);
 });

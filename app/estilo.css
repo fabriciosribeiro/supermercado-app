@@ -134,3 +134,5 @@ h2 { font-size: 1rem; margin: 20px 2px 8px; }
 .sub .unica { color: var(--cinza); font-size: .78rem; }
 .estou { white-space: nowrap; } .estou select { min-width: 0; }
 .renomear { border: 1px solid var(--linha); border-radius: 10px; background: #fff; padding: 7px 10px; }
+.busca { width: 100%; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; }
+[hidden] { display: none !important; }

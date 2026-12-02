@@ -125,3 +125,8 @@ export function separarPorLoja(itens, lojaId, produtos, precos, lojas) {
 export function ordenarAlfabetica(itens) {
   return [...itens].sort((a, b) => String(a.texto).localeCompare(String(b.texto), 'pt-BR', { sensitivity: 'base' }));
 }
+
+export function filtrarItens(itens, busca) {
+  const t = normalizar(busca);
+  return t ? itens.filter(i => normalizar(i.texto).includes(t)) : itens;
+}
