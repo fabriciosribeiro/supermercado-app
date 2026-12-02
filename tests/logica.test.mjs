@@ -106,9 +106,10 @@ test('sinônimos do dia a dia casam com a categoria da base', () => {
     { produto_id: 'l', nome: 'Lava-Roupas Líquido', categoria: 'Lava-roupas' },
     { produto_id: 'c', nome: 'Colorau', categoria: 'Colorau' },
     { produto_id: 'e', nome: 'Esponja Mágica', categoria: 'Esponja' },
+    { produto_id: 'g', nome: 'Goma de Tapioca Select', categoria: 'Goma de tapioca' },
   ];
   for (const [texto, id] of [['Quiboa', 'a'], ['Coxas', 'f'], ['Coxinha das assas', 'f'], ['Plástico filme', 'v'],
-    ['Sabão líquido', 'l'], ['Coloral', 'c'], ['Espuma mágica', 'e']]) {
+    ['Sabão líquido', 'l'], ['Coloral', 'c'], ['Espuma mágica', 'e'], ['Tapioca', 'g'], ['Goma', 'g']]) {
     assert.deepEqual(resolverItem({ texto }, ps), [id], texto);
   }
 });

@@ -27,6 +27,8 @@ const SINONIMOS = {
   'sabao liquido': 'lava roupa',
   'coloral': 'colorau',
   'espuma magica': 'esponja',
+  'tapioca': 'goma de tapioca',
+  'goma': 'goma de tapioca',
 };
 
 function categoriaDoTexto(texto, produtos) {
