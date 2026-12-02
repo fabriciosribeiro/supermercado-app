@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Lista da casa</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-  <link rel="stylesheet" href="app/estilo.css">
+  <link rel="stylesheet" href="app/estilo.css?v=4">
 </head>
 <body>
   <header class="topo">
@@ -29,7 +29,7 @@
       <select id="estou"><option value="">Toda a lista (sem loja)</option></select>
       <button type="button" id="renomear" class="renomear" hidden aria-label="Editar nome da loja">✏️</button>
     </label>
-    <input id="busca" class="busca" type="search" placeholder="🔍 procurar na lista…" aria-label="Procurar na lista">
+    <input id="busca" class="busca" type="search" placeholder="Procurar na lista" aria-label="Procurar na lista">
     <p id="resumo" class="resumo"></p>
     <ul id="itens" class="itens"></ul>
     <p id="nada" class="vazio" hidden>Nenhum item da lista com esse nome.</p>
@@ -69,6 +69,6 @@
   </dialog>
 
   <script src="app/vendor/supabase-2.49.1.js"></script>
-  <script type="module" src="app/app.js"></script>
+  <script type="module" src="app/app.js?v=4"></script>
 </body>
 </html>
