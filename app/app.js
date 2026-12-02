@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { resolverItem, comparacao, resumoLojas, sugestoes } from './logica.js';
+import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja } from './logica.js';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -97,7 +97,26 @@ function renderLista() {
   const ul = $('#itens');
   const pendentes = estado.itens.filter(i => !i.pego_por);
   const pegos = estado.itens.filter(i => i.pego_por);
-  ul.innerHTML = [...pendentes, ...pegos].map(renderItem).join('');
+  const lojaId = localStorage.getItem('estou') || '';
+  const nomeLoja = curto(lojas.find(l => l.loja_id === lojaId)?.nome ?? '');
+  if (lojaId && nomeLoja) {
+    const { naLoja, fora } = separarPorLoja(pendentes, lojaId, produtos, precos, lojas);
+    ul.innerHTML =
+      (naLoja.length ? `<li class="secao">Com preço no ${esc(nomeLoja)} (${naLoja.length})</li>` : '')
+      + naLoja.map(x => renderItem(x.item, x)).join('')
+      + (fora.length ? `<li class="secao">Sem preço no ${esc(nomeLoja)} (${fora.length})</li>` : '')
+      + fora.map(i => renderItem(i)).join('')
+      + (pegos.length ? '<li class="secao">Já pegos</li>' : '')
+      + pegos.map(i => renderItem(i)).join('');
+  } else {
+    ul.innerHTML = [...pendentes, ...pegos].map(i => renderItem(i)).join('');
+  }
+  const sel = $('#estou');
+  if (sel.options.length <= 1) {
+    sel.innerHTML = '<option value="">Toda a lista (sem loja)</option>'
+      + lojas.map(l => `<option value="${esc(l.loja_id)}">${esc(curto(l.nome))}</option>`).join('');
+  }
+  sel.value = lojaId;
   $('#vazio').hidden = estado.itens.length > 0;
   $('#limpar').hidden = pegos.length === 0;
 
@@ -107,19 +126,27 @@ function renderLista() {
     : '';
 }
 
-function renderItem(item) {
+const precoTxt = l => `${brl(l.preco)}${l.unidade === 'KG' ? '/kg' : ''}`;
+
+function renderItem(item, naLoja = null) {
   const linhas = linhasDo(item);
   const aberto = estado.abertos.has(item.id);
   const melhor = linhas.find(l => l.barato);
   const sub = item.pego_por
     ? `pego por ${esc(item.pego_por)}`
+    : naLoja
+      ? `Aqui: <b>${precoTxt(naLoja.aqui)}</b>` + (naLoja.melhor.loja_id !== naLoja.aqui.loja_id && naLoja.melhor.preco < naLoja.aqui.preco
+          ? ` <span class="fora">· ★ ${esc(curto(naLoja.melhor.loja_nome))} ${precoTxt(naLoja.melhor)}</span>`
+          : new Set(linhas.map(l => l.loja_id)).size > 1
+            ? ' <span class="selo-barato inline">★ mais barato</span>'
+            : ' <span class="unica">· só há preço desta loja</span>')
     : melhor
       ? `★ ${esc(curto(melhor.loja_nome))} · ${brl(melhor.preco)}${melhor.unidade === 'KG' ? '/kg' : ''}`
       : 'sem registro';
   const detalhe = aberto ? `
     <div class="detalhe">
       ${linhas.length ? `<table>${linhas.map(l => `
-        <tr class="${l.barato ? 'barato' : ''}">
+        <tr class="${l.barato ? 'barato' : ''} ${l.loja_id === localStorage.getItem('estou') ? 'aqui' : ''}">
           <td class="loja">${l.barato ? '<span class="selo-barato">★ mais barato</span>' : ''}${esc(curto(l.loja_nome))}
             <small>${esc(l.nome)} · ${ddmm(l.data)}${l.origem === 'placa' ? ' <span class="selo">oferta</span>' : ''}</small></td>
           <td class="preco">${brl(l.preco)}${l.unidade === 'KG' ? '<small>/kg</small>' : ''}</td>
@@ -277,3 +304,9 @@ async function carregarFotos() {
 window.addEventListener('hashchange', () => location.reload());
 
 inicio().catch(() => aviso('Algo deu errado ao abrir a lista. Recarregue a página.'));
+
+$('#estou').addEventListener('change', e => {
+  localStorage.setItem('estou', e.target.value);
+  renderLista();
+  window.scrollTo({ top: 0 });
+});

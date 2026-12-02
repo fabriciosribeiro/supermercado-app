@@ -123,3 +123,13 @@ h2 { font-size: 1rem; margin: 20px 2px 8px; }
 .fotos small { display: block; color: var(--cinza); font-size: .78rem; }
 .st { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #fff4e5; color: var(--oferta); }
 .st.processada { background: var(--verde-claro); color: var(--verde); }
+
+.estou { display: flex; align-items: center; gap: 8px; margin: 12px 2px 0; font-size: .9rem; color: var(--cinza); }
+.estou select { flex: 1; padding: 9px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; color: var(--tinta); font-weight: 600; }
+.secao { list-style: none; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--cinza); margin: 10px 2px 0; }
+.sub b { font-size: .95rem; }
+.sub .fora { color: var(--oferta); }
+.selo-barato.inline { display: inline-block; margin: 0 0 0 4px; vertical-align: 1px; }
+.detalhe tr.aqui .loja::after { content: " · você está aqui"; font-size: .72rem; color: var(--cinza); font-weight: 400; }
+.sub .unica { color: var(--cinza); font-size: .78rem; }
+.estou { white-space: nowrap; } .estou select { min-width: 0; }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes } from '../app/logica.js';
+import { normalizar, resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja } from '../app/logica.js';
 
 const lojas = [
   { loja_id: 'a', nome: 'Loja A' },
@@ -111,4 +111,19 @@ test('sinônimos do dia a dia casam com a categoria da base', () => {
     ['Sabão líquido', 'l'], ['Coloral', 'c'], ['Espuma mágica', 'e']]) {
     assert.deepEqual(resolverItem({ texto }, ps), [id], texto);
   }
+});
+
+test('separarPorLoja: itens com preço na loja escolhida primeiro, com o mais barato de fora', () => {
+  const itens = [
+    { id: 1, texto: 'macarrão', categoria: 'Macarrão' }, // a: 5,99 ; b: 2,29 (mais barato fora)
+    { id: 2, texto: 'pão forma', produto_id: 'p2' },      // só em a
+    { id: 3, texto: 'maçã', categoria: 'Maçã' },          // só em b
+    { id: 4, texto: 'pilha' },                            // sem registro
+  ];
+  const r = separarPorLoja(itens, 'a', produtos, precos, lojas);
+  assert.deepEqual(r.naLoja.map(x => x.item.id), [1, 2]);
+  assert.equal(r.naLoja[0].aqui.preco, 5.99);
+  assert.equal(r.naLoja[0].melhor.loja_id, 'b');
+  assert.equal(r.naLoja[1].melhor.loja_id, 'a');
+  assert.deepEqual(r.fora.map(i => i.id), [3, 4]);
 });

@@ -105,3 +105,19 @@ export function sugestoes(texto, produtos, termos) {
   const ts = termos.filter(casa).map(x => ({ tipo: 'termo', rotulo: x, valor: x }));
   return [...cats, ...prods, ...ts].slice(0, 8);
 }
+
+// Para quando se está dentro de uma loja: separa o que tem preço registrado nela (com o
+// preço dali e o mais barato geral, que pode ser de outra loja) do que não tem.
+export function separarPorLoja(itens, lojaId, produtos, precos, lojas) {
+  const naLoja = [];
+  const fora = [];
+  for (const item of itens) {
+    const linhas = comparacao(resolverItem(item, produtos), precos, produtos, lojas);
+    const daLoja = linhas.filter(l => l.loja_id === lojaId);
+    if (!daLoja.length) { fora.push(item); continue; }
+    const melhor = linhas.find(l => l.barato);
+    const aqui = daLoja.find(l => l.unidade === melhor.unidade) ?? daLoja[0];
+    naLoja.push({ item, aqui, melhor });
+  }
+  return { naLoja, fora };
+}
