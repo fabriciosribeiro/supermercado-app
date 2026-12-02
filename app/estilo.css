@@ -133,3 +133,4 @@ h2 { font-size: 1rem; margin: 20px 2px 8px; }
 .detalhe tr.aqui .loja::after { content: " · você está aqui"; font-size: .72rem; color: var(--cinza); font-weight: 400; }
 .sub .unica { color: var(--cinza); font-size: .78rem; }
 .estou { white-space: nowrap; } .estou select { min-width: 0; }
+.renomear { border: 1px solid var(--linha); border-radius: 10px; background: #fff; padding: 7px 10px; }

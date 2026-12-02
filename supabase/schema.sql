@@ -52,6 +52,10 @@ alter table public.termos enable row level security;
 alter table public.fotos enable row level security;
 
 drop policy if exists ler on public.lojas;    create policy ler on public.lojas    for select using (public.chave_ok());
+-- Renomear loja pela página: só a coluna nome.
+drop policy if exists renomear on public.lojas; create policy renomear on public.lojas for update using (public.chave_ok()) with check (public.chave_ok());
+revoke update on public.lojas from anon, authenticated;
+grant update (nome) on public.lojas to anon;
 drop policy if exists ler on public.produtos; create policy ler on public.produtos for select using (public.chave_ok());
 drop policy if exists ler on public.precos;   create policy ler on public.precos   for select using (public.chave_ok());
 drop policy if exists tudo on public.lista;   create policy tudo on public.lista   for all using (public.chave_ok()) with check (public.chave_ok());

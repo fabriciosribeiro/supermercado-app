@@ -118,6 +118,7 @@ function renderLista() {
       + lojas.map(l => `<option value="${esc(l.loja_id)}">${esc(curto(l.nome))}</option>`).join('');
   }
   sel.value = lojaId;
+  $('#renomear').hidden = !lojaId;
   $('#vazio').hidden = estado.itens.length > 0;
   $('#limpar').hidden = pegos.length === 0;
 
@@ -310,4 +311,21 @@ $('#estou').addEventListener('change', e => {
   localStorage.setItem('estou', e.target.value);
   renderLista();
   window.scrollTo({ top: 0 });
+});
+
+$('#renomear').addEventListener('click', async e => {
+  e.preventDefault();
+  const loja = estado.base.lojas.find(l => l.loja_id === $('#estou').value);
+  if (!loja) return;
+  const nome = prompt('Nome da loja:', loja.nome)?.trim();
+  if (!nome || nome === loja.nome) return;
+  try {
+    await api.renomearLoja(loja.loja_id, nome);
+    loja.nome = nome;
+    $('#estou').innerHTML = '';
+    $('#loja-foto').innerHTML = '';
+    renderLista();
+  } catch {
+    alert('Não consegui salvar. Verifique a internet.');
+  }
 });

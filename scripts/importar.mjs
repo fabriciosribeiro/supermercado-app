@@ -9,14 +9,14 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('Faltam SUPABASE_URL
 const dados = JSON.parse(readFileSync(new URL('../dados/precos-mercado/dados.json', import.meta.url)));
 const cats = JSON.parse(readFileSync(new URL('../dados/categorias.json', import.meta.url)));
 
-async function upsert(tabela, linhas, onConflict) {
+async function upsert(tabela, linhas, onConflict, resolucao = 'merge-duplicates') {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${tabela}?on_conflict=${onConflict}`, {
     method: 'POST',
     headers: {
       apikey: SUPABASE_SERVICE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
       'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates,return=minimal',
+      Prefer: `resolution=${resolucao},return=minimal`,
     },
     body: JSON.stringify(linhas),
   });
@@ -47,7 +47,8 @@ if (faltando.length) throw new Error('Sem categoria em dados/categorias.json: ' 
 
 // Nomes curtos para caber na tela do celular.
 const APELIDO = { db_hiper_parque_dez: 'DB da Lindon Johnson', rufino_tancredo: 'Baratão da Carne da Tancredo', rufino_lindoso: 'Baratão da Carne da José Lindoso' };
-await upsert('lojas', dados.lojas.map(({ loja_id, nome, rede, endereco }) => ({ loja_id, nome: APELIDO[loja_id] ?? nome, rede, endereco })), 'loja_id');
+await upsert('lojas', dados.lojas.map(({ loja_id, nome, rede, endereco }) => ({ loja_id, nome: APELIDO[loja_id] ?? nome, rede, endereco })), 'loja_id',
+  'ignore-duplicates'); // loja já existente mantém o nome (pode ter sido renomeada na página)
 await upsert('produtos', Object.entries(cats).map(([produto_id, [nome, categoria, marca]]) => ({
   produto_id, nome, categoria, marca, ean: produto_id.startsWith('d:') ? null : produto_id,
 })), 'produto_id');

@@ -40,6 +40,9 @@ export const listar = async () =>
 
 export const adicionar = async item => ok(await sb.from('lista').insert(item));
 
+export const renomearLoja = async (loja_id, nome) =>
+  ok(await sb.from('lojas').update({ nome }).eq('loja_id', loja_id));
+
 export const remover = async id => ok(await sb.from('lista').delete().eq('id', id));
 
 export const marcar = async (id, nome) =>
