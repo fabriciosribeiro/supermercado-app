@@ -53,3 +53,6 @@ await upsert('produtos', Object.entries(cats).map(([produto_id, [nome, categoria
   produto_id, nome, categoria, marca, ean: produto_id.startsWith('d:') ? null : produto_id,
 })), 'produto_id');
 await upsert('precos', precos, 'ref');
+await upsert('cupons', dados.cupons.map(({ cupom_id, loja_id, data, total, numero_cupom }) => ({
+  cupom_id, loja_id, data, total, numero: numero_cupom || null,
+})), 'cupom_id');

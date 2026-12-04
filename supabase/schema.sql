@@ -69,3 +69,48 @@ on conflict (id) do nothing;
 drop policy if exists fotos_inserir on storage.objects;
 create policy fotos_inserir on storage.objects for insert to anon
   with check (bucket_id = 'fotos' and public.chave_ok());
+
+-- v2 (2026-12-04): histórico de compras, cupons, acessos, localização das lojas.
+alter table public.lista add column if not exists pego_em timestamptz;
+alter table public.lista add column if not exists loja_id text;
+alter table public.lista add column if not exists arquivado boolean not null default false;
+alter table public.fotos add column if not exists enviado_por text;
+alter table public.fotos add column if not exists tirada_em timestamptz;
+alter table public.lojas add column if not exists lat double precision;
+alter table public.lojas add column if not exists lng double precision;
+
+create table if not exists public.cupons (
+  cupom_id text primary key,
+  loja_id text not null references public.lojas,
+  data date not null,
+  total numeric(10,2) not null,
+  numero text,      -- número impresso, para reconhecer cupom repetido
+  foto_id uuid,
+  enviado_por text
+);
+create table if not exists public.acessos (
+  id bigserial primary key,
+  nome text not null,
+  quando timestamptz not null default now(),
+  aparelho text
+);
+alter table public.cupons enable row level security;
+alter table public.acessos enable row level security;
+drop policy if exists ler on public.cupons;      create policy ler on public.cupons for select using (public.chave_ok());
+-- Acessos: a página só registra; quem lê é a tarefa diária (service key).
+drop policy if exists inserir on public.acessos; create policy inserir on public.acessos for insert with check (public.chave_ok());
+
+-- Configuração privada (nomes conhecidos, último aviso) para a tarefa diária, só com service key.
+create or replace function public.config_ler(p_nome text) returns text
+language sql stable security definer set search_path = '' as $$
+  select valor from private.config where nome = p_nome;
+$$;
+create or replace function public.config_gravar(p_nome text, p_valor text) returns void
+language sql security definer set search_path = '' as $$
+  insert into private.config (nome, valor) values (p_nome, p_valor)
+  on conflict (nome) do update set valor = excluded.valor;
+$$;
+revoke all on function public.config_ler(text) from public, anon, authenticated;
+revoke all on function public.config_gravar(text, text) from public, anon, authenticated;
+grant execute on function public.config_ler(text) to service_role;
+grant execute on function public.config_gravar(text, text) to service_role;
