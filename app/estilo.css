@@ -176,3 +176,23 @@ a.renomear { text-decoration: none; }
 .idas li, .freq li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .idas .valor { text-align: right; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .freq small { white-space: nowrap; }
+
+/* compras do mês (toque no mês) */
+.meses details > summary { list-style: none; cursor: pointer; }
+.meses details > summary::-webkit-details-marker { display: none; }
+.meses .mes-linha b::after { content: ' ▸'; color: var(--cinza); font-weight: 400; }
+.meses details[open] .mes-linha b::after { content: ' ▾'; }
+.meses details .idas { margin-top: 10px; }
+.meses details .idas li { background: var(--fundo); }
+.dica { font-size: .8rem; color: var(--cinza); margin: -4px 2px 8px; }
+
+/* tutorial */
+.dlg-tutorial { text-align: center; }
+.dlg-tutorial .passo-icone { font-size: 2.4rem; margin-bottom: 6px; }
+.dlg-tutorial p { font-size: 1.05rem; }
+.tut-texto { font-size: .95rem; line-height: 1.45; color: var(--tinta); min-height: 4.4em; }
+.tut-pontos { display: flex; justify-content: center; gap: 6px; margin: 14px 0 2px; }
+.tut-pontos i { width: 7px; height: 7px; border-radius: 50%; background: var(--linha); }
+.tut-pontos i.atual { background: var(--verde); }
+.tut-botoes { display: flex; gap: 8px; }
+.tut-botoes button.secundario { background: #fff; color: var(--cinza); border: 1px solid var(--linha); font-weight: 400; }

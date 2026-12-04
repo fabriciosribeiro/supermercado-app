@@ -254,3 +254,21 @@ export function seriePrecos(ids, precos, produtos, lojas) {
     })),
   }));
 }
+
+// Compras (idas) de um mês 'AAAA-MM', mais recentes primeiro.
+export function comprasDoMes(idas, mes) {
+  return idas.filter(i => i.dia.startsWith(mes + '-')).sort((a, b) => b.dia.localeCompare(a.dia));
+}
+
+// Tutorial do primeiro acesso. O passo do Histórico só aparece para quem tem o link da casa.
+export function passosTutorial({ completa }) {
+  const passos = [
+    { icone: '🛒', titulo: 'Lista compartilhada', texto: 'O que alguém adiciona aparece na hora para todos que usam este link.' },
+    { icone: '➕', titulo: 'Adicionar e comparar', texto: 'Digite o item no campo "+ adicionar item…". Toque no nome dele para ver o preço em cada mercado. A ★ mostra onde está mais barato.' },
+    { icone: '📍', titulo: 'Estou no:', texto: 'No mercado, escolha a loja em "Estou no:". A lista separa o que tem preço ali do que é mais barato em outro lugar.' },
+    { icone: '✅', titulo: 'Marcar o que pegou', texto: 'Toque no quadradinho ao pegar o item. O app pergunta em que loja você está e, se permitir, sugere a mais perto.' },
+    { icone: '📷', titulo: 'Fotos de cupom e placa', texto: 'Na aba Fotos, mande o cupom fiscal ou a placa de preço. Todo dia às 18h os preços da lista são atualizados com elas.' },
+  ];
+  if (completa) passos.push({ icone: '📊', titulo: 'Histórico', texto: 'Veja quanto a casa gastou por mês. Toque num mês para ver cada compra: data, loja e valor.' });
+  return passos;
+}

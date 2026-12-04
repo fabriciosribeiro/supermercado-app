@@ -1,7 +1,7 @@
-import * as api from './api.js?v=9';
+import * as api from './api.js?v=10';
 import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima,
-  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js?v=9';
-import { graficoSVG } from './grafico.js?v=9';
+  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus, comprasDoMes, passosTutorial } from './logica.js?v=10';
+import { graficoSVG } from './grafico.js?v=10';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -56,8 +56,10 @@ async function inicio() {
     return aviso('Link inválido — peça o link completo (com #chave=…).');
   }
   // Histórico só no link da casa; o banco também bloqueia esses dados para o link de visitante.
-  $('nav button[data-aba=historico]').hidden = !(await api.chaveCompleta().catch(() => false));
+  estado.completa = await api.chaveCompleta().catch(() => false);
+  $('nav button[data-aba=historico]').hidden = !estado.completa;
   pedirNome();
+  if (localStorage.getItem('nome') && !localStorage.getItem('tutorial_visto')) abrirTutorial();
   registrarAcesso();
   abrirAba('lista');
   await Promise.all([atualizar(), carregarTermos()]);
@@ -76,7 +78,40 @@ $('#form-nome').addEventListener('submit', () => {
   if (nome) localStorage.setItem('nome', nome);
   $('#eu').textContent = localStorage.getItem('nome') || '';
   registrarAcesso();
+  if (!localStorage.getItem('tutorial_visto')) setTimeout(abrirTutorial, 0);
 });
+
+// ---------- tutorial (primeiro acesso de cada aparelho; reabre em "como usar") ----------
+
+let passoAtual = 0;
+function mostrarPasso() {
+  const passos = passosTutorial({ completa: estado.completa });
+  const p = passos[passoAtual];
+  $('#tut-icone').textContent = p.icone;
+  $('#tut-titulo').textContent = p.titulo;
+  $('#tut-texto').textContent = p.texto;
+  $('#tut-pontos').innerHTML = passos.map((_, k) => `<i class="${k === passoAtual ? 'atual' : ''}"></i>`).join('');
+  const ultimo = passoAtual === passos.length - 1;
+  $('#tut-proximo').textContent = ultimo ? 'Começar' : 'Próximo';
+  $('#tut-pular').hidden = ultimo;
+}
+function abrirTutorial() {
+  passoAtual = 0;
+  mostrarPasso();
+  if (!$('#dlg-tutorial').open) $('#dlg-tutorial').showModal();
+}
+function fecharTutorial() {
+  localStorage.setItem('tutorial_visto', '1');
+  $('#dlg-tutorial').close();
+}
+$('#tut-proximo').addEventListener('click', () => {
+  if (passoAtual === passosTutorial({ completa: estado.completa }).length - 1) return fecharTutorial();
+  passoAtual++;
+  mostrarPasso();
+});
+$('#tut-pular').addEventListener('click', fecharTutorial);
+$('#dlg-tutorial').addEventListener('cancel', () => localStorage.setItem('tutorial_visto', '1'));
+$('#ver-tutorial').addEventListener('click', e => { e.preventDefault(); abrirTutorial(); });
 
 // Registro de quem abre a página: no máximo 1 por aparelho a cada 30 min.
 function registrarAcesso() {
@@ -448,6 +483,17 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const nomeMes = m => `${MESES[Number(m.slice(5, 7)) - 1]}/${m.slice(0, 4)}`;
 let idasAtuais = [];
 
+// Uma compra: data, loja e valor (cupom, estimado pela lista ou coberto pelo cupom do dia).
+function renderIda(i) {
+  const n = idasAtuais.indexOf(i);
+  return `
+        <li><span>${ddmm(i.dia)} · ${esc(curto(i.loja_nome))}
+          <small>${[i.itens.length ? `${i.itens.length} ite${i.itens.length > 1 ? 'ns' : 'm'} da lista` : '', i.cupons.length ? '🧾 cupom' : ''].filter(Boolean).join(' · ')}</small></span>
+          <span class="valor">${i.coberta_por_cupom ? '<small>no cupom do dia</small>'
+            : i.estimado ? `≈ ${brl(i.valor)}${i.sem_valor ? `<small>+${i.sem_valor} sem preço</small>` : ''}` : brl(i.valor)}
+          ${i.itens.length ? `<button class="renomear" data-corrigir="${n}" aria-label="Corrigir loja">✏️</button>` : ''}</span></li>`;
+}
+
 async function carregarHistorico() {
   const alvo = $('#historico');
   alvo.innerHTML = '<p class="sem">Carregando…</p>';
@@ -460,19 +506,13 @@ async function carregarHistorico() {
     const freq = frequentes(itens, diaManaus(new Date().toISOString())).slice(0, 15);
     alvo.innerHTML = `
       <h2>Gasto por mês</h2>
-      ${meses.length ? `<ul class="meses">${meses.map(m => `
-        <li><div class="mes-linha"><b>${nomeMes(m.mes)}</b><span>${brl(m.cupom + m.estimado)}</span></div>
+      ${meses.length ? `<p class="dica">Toque num mês para ver cada compra: data, loja e valor.</p><ul class="meses">${meses.map((m, k) => `
+        <li><details ${k === 0 ? 'open' : ''}><summary>
+          <div class="mes-linha"><b>${nomeMes(m.mes)}</b><span>${brl(m.cupom + m.estimado)}</span></div>
           <div class="barra"><i class="cupom" style="width:${(m.cupom / maior) * 100}%"></i><i class="estimado" style="width:${(m.estimado / maior) * 100}%"></i></div>
-          <small>${m.cupom ? `cupons ${brl(m.cupom)}` : ''}${m.cupom && m.estimado ? ' · ' : ''}${m.estimado ? `≈ ${brl(m.estimado)} estimado pela lista` : ''}</small></li>`).join('')}</ul>`
-        : '<p class="sem">Ainda sem compras registradas.</p>'}
-      <h2>Idas ao mercado</h2>
-      ${idasAtuais.length ? `<ul class="idas">${idasAtuais.slice(0, 15).map((i, n) => `
-        <li><span>${ddmm(i.dia)} · ${esc(curto(i.loja_nome))}
-          <small>${[i.itens.length ? `${i.itens.length} ite${i.itens.length > 1 ? 'ns' : 'm'} da lista` : '', i.cupons.length ? '🧾 cupom' : ''].filter(Boolean).join(' · ')}</small></span>
-          <span class="valor">${i.coberta_por_cupom ? '<small>no cupom do dia</small>'
-            : i.estimado ? `≈ ${brl(i.valor)}${i.sem_valor ? `<small>+${i.sem_valor} sem preço</small>` : ''}` : brl(i.valor)}
-          ${i.itens.length ? `<button class="renomear" data-corrigir="${n}" aria-label="Corrigir loja">✏️</button>` : ''}</span></li>`).join('')}</ul>`
-        : '<p class="sem">Nenhuma ida registrada ainda. Ao marcar itens na lista, elas aparecem aqui.</p>'}
+          <small>${m.cupom ? `cupons ${brl(m.cupom)}` : ''}${m.cupom && m.estimado ? ' · ' : ''}${m.estimado ? `≈ ${brl(m.estimado)} estimado pela lista` : ''}</small></summary>
+          <ul class="idas">${comprasDoMes(idasAtuais, m.mes).map(renderIda).join('')}</ul></details></li>`).join('')}</ul>`
+        : '<p class="sem">Ainda sem compras registradas. Ao marcar itens na lista, elas aparecem aqui.</p>'}
       <h2>O que costumo comprar</h2>
       ${freq.length ? `<ul class="freq">${freq.map(f => `
         <li><span>${esc(f.texto)}</span><small>${f.vezes}× · ${f.dias === 0 ? 'hoje' : f.dias === 1 ? 'ontem' : `há ${f.dias} dias`}</small></li>`).join('')}</ul>`

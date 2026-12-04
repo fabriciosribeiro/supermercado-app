@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Lista da casa</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-  <link rel="stylesheet" href="app/estilo.css?v=9">
+  <link rel="stylesheet" href="app/estilo.css?v=10">
 </head>
 <body>
   <header class="topo">
@@ -37,7 +37,7 @@
     <p id="nada" class="vazio" hidden>Nenhum item da lista com esse nome.</p>
     <p id="vazio" class="vazio" hidden>Lista vazia. Digite acima o que precisa comprar.</p>
     <button id="limpar" class="limpar" hidden>Tirar os pegos da lista</button>
-    <p class="rodape">Você é <b id="eu"></b> · <a href="#" id="trocar-nome">trocar</a></p>
+    <p class="rodape">Você é <b id="eu"></b> · <a href="#" id="trocar-nome">trocar</a> · <a href="#" id="ver-tutorial">como usar</a></p>
   </main>
 
   <main id="aba-fotos" hidden>
@@ -76,6 +76,17 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-tutorial" class="dlg-tutorial">
+    <div class="passo-icone" id="tut-icone"></div>
+    <p id="tut-titulo"></p>
+    <div id="tut-texto" class="tut-texto"></div>
+    <div id="tut-pontos" class="tut-pontos" aria-hidden="true"></div>
+    <div class="tut-botoes">
+      <button type="button" id="tut-pular" class="secundario">Pular</button>
+      <button type="button" id="tut-proximo">Próximo</button>
+    </div>
+  </dialog>
+
   <dialog id="dlg-nome">
     <form method="dialog" id="form-nome">
       <p>Quem é você?</p>
@@ -85,6 +96,6 @@
   </dialog>
 
   <script src="app/vendor/supabase-2.49.1.js"></script>
-  <script type="module" src="app/app.js?v=9"></script>
+  <script type="module" src="app/app.js?v=10"></script>
 </body>
 </html>
