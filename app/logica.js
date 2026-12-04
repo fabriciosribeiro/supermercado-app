@@ -132,3 +132,125 @@ export function filtrarItens(itens, busca) {
   const t = normalizar(busca);
   return t ? itens.filter(i => normalizar(i.texto).includes(t)) : itens;
 }
+
+// ---------- histórico (v2) ----------
+
+const HORA = 3600e3;
+
+// Dia no fuso de Manaus (UTC−4), para agrupar compras e datar placas.
+export const diaManaus = iso => new Date(Date.parse(iso) - 4 * HORA).toISOString().slice(0, 10);
+
+// "Estou no:" vale por 3 h depois de escolhido.
+export const estouValido = (escolhidoEm, agora) => escolhidoEm != null && agora - escolhidoEm < 3 * HORA;
+
+function metros(a, b) {
+  const r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r;
+  const dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371e3 * Math.asin(Math.sqrt(h));
+}
+
+export function lojaProxima(pos, lojas) {
+  let melhor = null;
+  let dist = 300;
+  for (const l of lojas) {
+    if (l.lat == null || l.lng == null) continue;
+    const d = metros(pos, l);
+    if (d <= dist) { dist = d; melhor = l.loja_id; }
+  }
+  return melhor;
+}
+
+const centavos = v => Math.round(v * 100) / 100;
+
+// Estimativa de um item comprado: preço na loja da ida, senão o mais barato conhecido; quantidade 1 (UN ou kg).
+function estimar(item, lojaId, produtos, precos, lojas) {
+  const linhas = comparacao(resolverItem(item, produtos), precos, produtos, lojas);
+  const daLoja = linhas.filter(l => l.loja_id === lojaId);
+  return (daLoja.length ? daLoja : linhas.filter(l => l.barato))[0]?.preco ?? null;
+}
+
+export function idasDoHistorico(itens, cupons, produtos, precos, lojas) {
+  const nomeLoja = id => (id ? lojas.find(l => l.loja_id === id)?.nome ?? id : 'Loja não informada');
+  const idas = new Map();
+  const ida = (dia, loja_id) => {
+    const k = `${dia}|${loja_id ?? ''}`;
+    if (!idas.has(k)) idas.set(k, { dia, loja_id, loja_nome: nomeLoja(loja_id), itens: [], cupons: [], valor: 0, estimado: true, sem_valor: 0, coberta_por_cupom: false });
+    return idas.get(k);
+  };
+  for (const item of itens) {
+    if (!item.pego_por || !item.pego_em) continue;
+    const i = ida(diaManaus(item.pego_em), item.loja_id ?? null);
+    i.itens.push(item);
+    const v = estimar(item, i.loja_id, produtos, precos, lojas);
+    if (v == null) i.sem_valor++;
+    else i.valor = centavos(i.valor + v);
+  }
+  // Regra A: um cupom cobre todas as idas do seu dia; o valor do dia passa a ser o dos cupons.
+  const diasComCupom = new Set(cupons.map(c => c.data));
+  for (const i of idas.values()) {
+    if (!diasComCupom.has(i.dia)) continue;
+    Object.assign(i, { valor: 0, estimado: false, coberta_por_cupom: true });
+  }
+  for (const c of cupons) {
+    const i = ida(c.data, c.loja_id);
+    i.cupons.push(c);
+    Object.assign(i, { valor: centavos(i.valor + Number(c.total)), estimado: false, coberta_por_cupom: false });
+  }
+  return [...idas.values()].sort((a, b) => b.dia.localeCompare(a.dia) || a.loja_nome.localeCompare(b.loja_nome));
+}
+
+export function gastoPorMes(idas) {
+  const meses = new Map();
+  for (const i of idas) {
+    const mes = i.dia.slice(0, 7);
+    const m = meses.get(mes) ?? { mes, cupom: 0, estimado: 0 };
+    if (i.estimado) m.estimado = centavos(m.estimado + i.valor);
+    else m.cupom = centavos(m.cupom + i.valor);
+    meses.set(mes, m);
+  }
+  return [...meses.values()].sort((a, b) => b.mes.localeCompare(a.mes));
+}
+
+export function frequentes(itens, hoje) {
+  const grupos = new Map();
+  for (const item of itens) {
+    if (!item.pego_por || !item.pego_em) continue;
+    const k = normalizar(item.texto);
+    const dia = diaManaus(item.pego_em);
+    const g = grupos.get(k) ?? { texto: item.texto, vezes: 0, ultima: '' };
+    g.vezes++;
+    if (dia >= g.ultima) Object.assign(g, { ultima: dia, texto: item.texto });
+    grupos.set(k, g);
+  }
+  return [...grupos.values()]
+    .map(g => ({ ...g, dias: Math.round((Date.parse(hoje) - Date.parse(g.ultima)) / (24 * HORA)) }))
+    .sort((a, b) => b.vezes - a.vezes || a.dias - b.dias);
+}
+
+// Série do gráfico: por unidade e loja, o menor preço de cada data.
+export function seriePrecos(ids, precos, produtos, lojas) {
+  const alvo = new Set(ids);
+  const nomeProd = new Map(produtos.map(p => [p.produto_id, p.nome]));
+  const porUnidade = new Map();
+  for (const p of precos) {
+    if (!alvo.has(p.produto_id)) continue;
+    const u = porUnidade.get(p.unidade) ?? new Map();
+    porUnidade.set(p.unidade, u);
+    const l = u.get(p.loja_id) ?? new Map();
+    u.set(p.loja_id, l);
+    const atual = l.get(p.data);
+    if (!atual || Number(p.preco) < atual.preco) {
+      l.set(p.data, { data: p.data, preco: Number(p.preco), origem: p.origem, nome: nomeProd.get(p.produto_id) ?? p.produto_id });
+    }
+  }
+  return [...porUnidade].map(([unidade, porLoja]) => ({
+    unidade,
+    lojas: [...porLoja].map(([loja_id, pontos]) => ({
+      loja_id,
+      loja_nome: lojas.find(l => l.loja_id === loja_id)?.nome ?? loja_id,
+      pontos: [...pontos.values()].sort((a, b) => a.data.localeCompare(b.data)),
+    })),
+  }));
+}
