@@ -18,11 +18,11 @@ const VARIANTES = ['po', 'condensado', 'coco', 'fermentado'];
 // Como a gente fala → categoria da base (chaves já normalizadas e no singular).
 const SINONIMOS = {
   'quiboa': 'agua sanitaria',
-  'coxa': 'frango',
-  'coxinha da asa': 'frango',
-  'coxinha da assa': 'frango',
-  'coxinha das asa': 'frango',
-  'coxinha das assa': 'frango',
+  'coxa': 'coxa de frango',
+  'coxinha da assa': 'coxinha da asa',
+  'coxinha das asa': 'coxinha da asa',
+  'coxinha das assa': 'coxinha da asa',
+  'file de frango': 'peito de frango',
   'plastico filme': 'filme pvc',
   'sabao liquido': 'lava roupa',
   'coloral': 'colorau',

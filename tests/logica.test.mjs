@@ -101,14 +101,14 @@ test('texto livre com palavra que muda o produto não cai na categoria genérica
 test('sinônimos do dia a dia casam com a categoria da base', () => {
   const ps = [
     { produto_id: 'a', nome: 'Água Sanitária Qualybril', categoria: 'Água sanitária' },
-    { produto_id: 'f', nome: 'Coxa de Frango', categoria: 'Frango' },
+    { produto_id: 'f', nome: 'Coxa de Frango', categoria: 'Coxa de frango' },
     { produto_id: 'v', nome: 'Filme PVC', categoria: 'Filme PVC' },
     { produto_id: 'l', nome: 'Lava-Roupas Líquido', categoria: 'Lava-roupas' },
     { produto_id: 'c', nome: 'Colorau', categoria: 'Colorau' },
     { produto_id: 'e', nome: 'Esponja Mágica', categoria: 'Esponja' },
     { produto_id: 'g', nome: 'Goma de Tapioca Select', categoria: 'Goma de tapioca' },
   ];
-  for (const [texto, id] of [['Quiboa', 'a'], ['Coxas', 'f'], ['Coxinha das assas', 'f'], ['Plástico filme', 'v'],
+  for (const [texto, id] of [['Quiboa', 'a'], ['Coxas', 'f'], ['Plástico filme', 'v'],
     ['Sabão líquido', 'l'], ['Coloral', 'c'], ['Espuma mágica', 'e'], ['Tapioca', 'g'], ['Goma', 'g']]) {
     assert.deepEqual(resolverItem({ texto }, ps), [id], texto);
   }
@@ -140,4 +140,18 @@ test('filtrarItens acha pelo texto ignorando acento e caixa; busca vazia devolve
   assert.deepEqual(filtrarItens(itens, 'SABAO').map(i => i.texto), ['Sabão em pó']);
   assert.deepEqual(filtrarItens(itens, 'ao').map(i => i.texto), ['Pão francês', 'Sabão em pó']);
   assert.equal(filtrarItens(itens, '  ').length, 3);
+});
+
+test('cortes de frango não se misturam: coxinha da asa ≠ coxa ≠ peito', () => {
+  const ps = [
+    { produto_id: 'cx', nome: 'Coxa de Frango Sadia', categoria: 'Coxa de frango' },
+    { produto_id: 'ca', nome: 'Coxinha da Asa Sadia', categoria: 'Coxinha da asa' },
+    { produto_id: 'as', nome: 'Asa de Frango Sadia', categoria: 'Asa de frango' },
+    { produto_id: 'pt', nome: 'Filé de Peito de Frango', categoria: 'Peito de frango' },
+  ];
+  assert.deepEqual(resolverItem({ texto: 'Coxinha das assas' }, ps), ['ca']);
+  assert.deepEqual(resolverItem({ texto: 'coxinha da asa' }, ps), ['ca']);
+  assert.deepEqual(resolverItem({ texto: 'Coxas' }, ps), ['cx']);
+  assert.deepEqual(resolverItem({ texto: 'Filé de frango' }, ps), ['pt']);
+  assert.deepEqual(resolverItem({ texto: 'asa de frango' }, ps), ['as']);
 });
