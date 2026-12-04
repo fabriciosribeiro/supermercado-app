@@ -10,4 +10,7 @@ Lista de compras compartilhada (celular) com comparação de preços por loja, a
 
 - Testes: `npm test`
 - Reimportar base: `node --env-file=.env scripts/importar.mjs` (idempotente)
-- Fotos novas: ficam no bucket `fotos` com status `pendente` na tabela `fotos`. Peça ao Claude para processar: ele lê as fotos, acrescenta os itens em `dados/` + `dados/categorias.json`, reimporta e marca as fotos como `processada`.
+- Fotos novas: ficam no bucket `fotos` com status `pendente` na tabela `fotos`. A tarefa agendada diária (roteiro em `docs/processar-fotos.md`) lê as fotos, grava preços e cupons no Supabase e avisa no Telegram.
+- Telegram: bot próprio `@lista_supermercado_bot` (`TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` no `.env` e no ambiente da tarefa). Aviso diário: `node scripts/nuvem.mjs avisar [resumo.txt]` (fotos processadas + nomes novos que abriram a página; sem novidade, não manda nada). Modo remoto com o Claude: skill `telegram-remoto` + `scripts/telegram-conversa.py`.
+- Histórico: marcar um item grava quem, quando e em qual loja; "Tirar os pegos da lista" arquiva (não apaga). Aba Histórico: gasto por mês (cupons + estimativa), idas ao mercado e o que costuma comprar. Cada item com 2+ preços tem gráfico.
+- Acessos: tabela `acessos` (só inserção pela página; leitura com a service key). Nomes já conhecidos e data do último aviso ficam em `private.config` (`config_ler`/`config_gravar`).
