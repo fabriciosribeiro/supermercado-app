@@ -1,5 +1,7 @@
 import * as api from './api.js';
-import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima } from './logica.js';
+import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima,
+  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js';
+import { graficoSVG } from './grafico.js';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -7,7 +9,7 @@ const ddmm = d => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const curto = nome => nome.replace(/\s*\(.*?\)\s*/g, ' ').trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-const estado = { base: null, itens: [], termos: [], abertos: new Set(), assinatura: '' };
+const estado = { base: null, itens: [], termos: [], abertos: new Set(), graficos: new Set(), assinatura: '' };
 
 // "Estou no:" vale 3 h. '-' = respondeu "não estou comprando / outra loja": não pergunta de novo, mas não é loja.
 function estouBruto() {
@@ -90,7 +92,9 @@ function abrirAba(aba) {
   for (const b of document.querySelectorAll('nav button')) b.classList.toggle('ativa', b.dataset.aba === aba);
   $('#aba-lista').hidden = aba !== 'lista';
   $('#aba-fotos').hidden = aba !== 'fotos';
+  $('#aba-historico').hidden = aba !== 'historico';
   if (aba === 'fotos') { prepararFotos(); carregarFotos(); }
+  if (aba === 'historico') carregarHistorico();
 }
 for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => abrirAba(b.dataset.aba));
 
@@ -159,6 +163,12 @@ function renderLista() {
 
 const precoTxt = l => `${brl(l.preco)}${l.unidade === 'KG' ? '/kg' : ''}`;
 
+function graficosDo(item) {
+  const { produtos, precos, lojas } = estado.base;
+  return seriePrecos(resolverItem(item, produtos), precos, produtos, lojas)
+    .filter(s => s.lojas.reduce((n, l) => n + l.pontos.length, 0) >= 2);
+}
+
 function renderItem(item, naLoja = null) {
   const linhas = linhasDo(item);
   const aberto = estado.abertos.has(item.id);
@@ -182,6 +192,14 @@ function renderItem(item, naLoja = null) {
             <small>${esc(l.nome)} · ${ddmm(l.data)}${l.origem === 'placa' ? ' <span class="selo">oferta</span>' : ''}</small></td>
           <td class="preco">${brl(l.preco)}${l.unidade === 'KG' ? '<small>/kg</small>' : ''}</td>
         </tr>`).join('')}</table>` : '<p class="sem">Ainda sem preço registrado.</p>'}
+      ${(() => {
+        const series = graficosDo(item);
+        if (!series.length) return '';
+        const ordem = estado.base.lojas.map(l => l.loja_id);
+        const aberto = estado.graficos.has(item.id);
+        return `<button class="ver-grafico" data-grafico="${item.id}">${aberto ? 'Esconder histórico' : '📈 Histórico de preço'}</button>`
+          + (aberto ? series.map(s => graficoSVG(s, { ordem, destaque: estouAtual() || null })).join('') : '');
+      })()}
       <button class="remover" data-remover="${item.id}">Remover da lista</button>
     </div>` : '';
   return `
@@ -197,9 +215,20 @@ function renderItem(item, naLoja = null) {
     </li>`;
 }
 
+// Toque num ponto do gráfico: mostra loja, produto, preço e data abaixo dele.
+document.addEventListener('click', e => {
+  const ponto = e.target.closest('[data-ponto]');
+  if (ponto) ponto.closest('.grafico').querySelector('.leitura').textContent = ponto.dataset.ponto;
+});
+
 $('#itens').addEventListener('click', async e => {
-  const t = e.target.closest('[data-marcar],[data-abrir],[data-remover]');
+  const t = e.target.closest('[data-marcar],[data-abrir],[data-remover],[data-grafico]');
   if (!t) return;
+  if (t.dataset.grafico) {
+    const id = t.dataset.grafico;
+    estado.graficos.has(id) ? estado.graficos.delete(id) : estado.graficos.add(id);
+    return renderLista();
+  }
   if (t.dataset.abrir) {
     const id = t.dataset.abrir;
     estado.abertos.has(id) ? estado.abertos.delete(id) : estado.abertos.add(id);
@@ -409,3 +438,57 @@ function perguntarLoja() {
     dlg.addEventListener('close', fechou);
   });
 }
+
+// ---------- histórico ----------
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const nomeMes = m => `${MESES[Number(m.slice(5, 7)) - 1]}/${m.slice(0, 4)}`;
+let idasAtuais = [];
+
+async function carregarHistorico() {
+  const alvo = $('#historico');
+  alvo.innerHTML = '<p class="sem">Carregando…</p>';
+  try {
+    const [itens, cupons] = await Promise.all([api.listarHistorico(), api.listarCupons()]);
+    const { produtos, precos, lojas } = estado.base;
+    idasAtuais = idasDoHistorico(itens, cupons, produtos, precos, lojas);
+    const meses = gastoPorMes(idasAtuais).slice(0, 6);
+    const maior = Math.max(1, ...meses.map(m => m.cupom + m.estimado));
+    const freq = frequentes(itens, diaManaus(new Date().toISOString())).slice(0, 15);
+    alvo.innerHTML = `
+      <h2>Gasto por mês</h2>
+      ${meses.length ? `<ul class="meses">${meses.map(m => `
+        <li><div class="mes-linha"><b>${nomeMes(m.mes)}</b><span>${brl(m.cupom + m.estimado)}</span></div>
+          <div class="barra"><i class="cupom" style="width:${(m.cupom / maior) * 100}%"></i><i class="estimado" style="width:${(m.estimado / maior) * 100}%"></i></div>
+          <small>${m.cupom ? `cupons ${brl(m.cupom)}` : ''}${m.cupom && m.estimado ? ' · ' : ''}${m.estimado ? `≈ ${brl(m.estimado)} estimado pela lista` : ''}</small></li>`).join('')}</ul>`
+        : '<p class="sem">Ainda sem compras registradas.</p>'}
+      <h2>Idas ao mercado</h2>
+      ${idasAtuais.length ? `<ul class="idas">${idasAtuais.slice(0, 15).map((i, n) => `
+        <li><span>${ddmm(i.dia)} · ${esc(curto(i.loja_nome))}
+          <small>${[i.itens.length ? `${i.itens.length} ite${i.itens.length > 1 ? 'ns' : 'm'} da lista` : '', i.cupons.length ? '🧾 cupom' : ''].filter(Boolean).join(' · ')}</small></span>
+          <span class="valor">${i.coberta_por_cupom ? '<small>no cupom do dia</small>'
+            : i.estimado ? `≈ ${brl(i.valor)}${i.sem_valor ? `<small>+${i.sem_valor} sem preço</small>` : ''}` : brl(i.valor)}
+          ${i.itens.length ? `<button class="renomear" data-corrigir="${n}" aria-label="Corrigir loja">✏️</button>` : ''}</span></li>`).join('')}</ul>`
+        : '<p class="sem">Nenhuma ida registrada ainda. Ao marcar itens na lista, elas aparecem aqui.</p>'}
+      <h2>O que costumo comprar</h2>
+      ${freq.length ? `<ul class="freq">${freq.map(f => `
+        <li><span>${esc(f.texto)}</span><small>${f.vezes}× · ${f.dias === 0 ? 'hoje' : f.dias === 1 ? 'ontem' : `há ${f.dias} dias`}</small></li>`).join('')}</ul>`
+        : '<p class="sem">Aparece depois das primeiras compras marcadas.</p>'}`;
+  } catch {
+    alvo.innerHTML = '<p class="sem">Não consegui carregar. Verifique a internet.</p>';
+  }
+}
+
+$('#historico').addEventListener('click', async e => {
+  const b = e.target.closest('[data-corrigir]');
+  if (!b) return;
+  const ida = idasAtuais[Number(b.dataset.corrigir)];
+  const resposta = await perguntarLoja();
+  if (resposta === undefined) return;
+  try {
+    await api.corrigirLoja(ida.itens.map(i => i.id), resposta || null);
+  } catch {
+    return alert('Não consegui salvar. Verifique a internet.');
+  }
+  carregarHistorico();
+});

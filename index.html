@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Lista da casa</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-  <link rel="stylesheet" href="app/estilo.css?v=6">
+  <link rel="stylesheet" href="app/estilo.css?v=7">
 </head>
 <body>
   <header class="topo">
@@ -15,6 +15,7 @@
     <nav>
       <button data-aba="lista" class="ativa">Lista</button>
       <button data-aba="fotos">Fotos</button>
+      <button data-aba="historico">Histórico</button>
     </nav>
   </header>
 
@@ -61,6 +62,10 @@
     <ul id="fotos" class="fotos"></ul>
   </main>
 
+  <main id="aba-historico" hidden>
+    <div id="historico"></div>
+  </main>
+
   <dialog id="dlg-loja" class="dlg-loja">
     <form method="dialog">
       <p>Onde você está comprando?</p>
@@ -80,6 +85,6 @@
   </dialog>
 
   <script src="app/vendor/supabase-2.49.1.js"></script>
-  <script type="module" src="app/app.js?v=6"></script>
+  <script type="module" src="app/app.js?v=7"></script>
 </body>
 </html>

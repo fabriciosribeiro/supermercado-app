@@ -152,3 +152,27 @@ a.renomear { text-decoration: none; }
 .dlg-loja button.perto::before { content: '📍 '; }
 .dlg-loja button.secundario { border-color: var(--linha); color: inherit; font-weight: 400; }
 .dlg-loja .perto-aviso { font-weight: 400; font-size: .85rem; opacity: .8; }
+
+/* gráfico de preço */
+.ver-grafico { margin-top: 10px; width: 100%; padding: 10px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; color: var(--verde); font-weight: 600; }
+.grafico { margin: 10px 0 0; }
+.grafico figcaption { font-size: .78rem; color: var(--cinza); margin-bottom: 4px; }
+.grafico svg { width: 100%; height: auto; display: block; }
+.grafico .legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; margin-top: 4px; }
+.grafico .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.grafico .leitura { margin: 6px 0 0; font-size: .85rem; min-height: 1.2em; }
+
+/* aba histórico */
+#aba-historico { padding-bottom: 32px; }
+.meses, .idas, .freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.meses li, .idas li, .freq li { background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); }
+.mes-linha { display: flex; justify-content: space-between; }
+.barra { display: flex; gap: 2px; height: 10px; margin: 6px 0 4px; }
+.barra i { display: block; border-radius: 0 4px 4px 0; }
+.barra i:first-child { border-radius: 4px 0 0 4px; }
+.barra .cupom { background: var(--verde); }
+.barra .estimado { background: repeating-linear-gradient(45deg, var(--verde) 0 3px, var(--verde-claro) 3px 6px); }
+.meses small, .idas small, .freq small { display: block; color: var(--cinza); font-size: .78rem; }
+.idas li, .freq li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.idas .valor { text-align: right; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.freq small { white-space: nowrap; }
