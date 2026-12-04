@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Lista da casa</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-  <link rel="stylesheet" href="app/estilo.css?v=5">
+  <link rel="stylesheet" href="app/estilo.css?v=6">
 </head>
 <body>
   <header class="topo">
@@ -35,7 +35,7 @@
     <ul id="itens" class="itens"></ul>
     <p id="nada" class="vazio" hidden>Nenhum item da lista com esse nome.</p>
     <p id="vazio" class="vazio" hidden>Lista vazia. Digite acima o que precisa comprar.</p>
-    <button id="limpar" class="limpar" hidden>Limpar comprados</button>
+    <button id="limpar" class="limpar" hidden>Tirar os pegos da lista</button>
     <p class="rodape">Você é <b id="eu"></b> · <a href="#" id="trocar-nome">trocar</a></p>
   </main>
 
@@ -61,6 +61,16 @@
     <ul id="fotos" class="fotos"></ul>
   </main>
 
+  <dialog id="dlg-loja" class="dlg-loja">
+    <form method="dialog">
+      <p>Onde você está comprando?</p>
+      <p id="perto" class="perto-aviso" hidden>📍 Destacada: a loja mais perto de você.</p>
+      <div id="lojas-pergunta" class="lojas-pergunta"></div>
+      <button type="button" data-loja="">Outra loja</button>
+      <button type="button" data-loja="" class="secundario">Não estou comprando, só organizando</button>
+    </form>
+  </dialog>
+
   <dialog id="dlg-nome">
     <form method="dialog" id="form-nome">
       <p>Quem é você?</p>
@@ -70,6 +80,6 @@
   </dialog>
 
   <script src="app/vendor/supabase-2.49.1.js"></script>
-  <script type="module" src="app/app.js?v=5"></script>
+  <script type="module" src="app/app.js?v=6"></script>
 </body>
 </html>

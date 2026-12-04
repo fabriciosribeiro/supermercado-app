@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens } from './logica.js';
+import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima } from './logica.js';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -8,6 +8,20 @@ const curto = nome => nome.replace(/\s*\(.*?\)\s*/g, ' ').trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const estado = { base: null, itens: [], termos: [], abertos: new Set(), assinatura: '' };
+
+// "Estou no:" vale 3 h. '-' = respondeu "não estou comprando / outra loja": não pergunta de novo, mas não é loja.
+function estouBruto() {
+  if (!estouValido(Number(localStorage.getItem('estou_em')) || null, Date.now())) {
+    localStorage.removeItem('estou');
+    localStorage.removeItem('estou_em');
+  }
+  return localStorage.getItem('estou') || '';
+}
+const estouAtual = () => (estouBruto() === '-' ? '' : estouBruto());
+function escolherEstou(valor) {
+  if (valor) { localStorage.setItem('estou', valor); localStorage.setItem('estou_em', String(Date.now())); }
+  else { localStorage.removeItem('estou'); localStorage.removeItem('estou_em'); }
+}
 
 // ---------- início ----------
 
@@ -40,6 +54,7 @@ async function inicio() {
     return aviso('Link inválido — peça o link completo (com #chave=…).');
   }
   pedirNome();
+  registrarAcesso();
   abrirAba('lista');
   await Promise.all([atualizar(), carregarTermos()]);
   setInterval(atualizar, 5000);
@@ -56,7 +71,16 @@ $('#form-nome').addEventListener('submit', () => {
   const nome = $('#campo-nome').value.trim();
   if (nome) localStorage.setItem('nome', nome);
   $('#eu').textContent = localStorage.getItem('nome') || '';
+  registrarAcesso();
 });
+
+// Registro de quem abre a página: no máximo 1 por aparelho a cada 30 min.
+function registrarAcesso() {
+  const nome = localStorage.getItem('nome');
+  if (!nome || Date.now() - (Number(localStorage.getItem('acesso_em')) || 0) < 30 * 60e3) return;
+  localStorage.setItem('acesso_em', String(Date.now()));
+  api.registrarAcesso(nome, navigator.userAgent.slice(0, 120)).catch(() => localStorage.removeItem('acesso_em'));
+}
 $('#dlg-nome').addEventListener('cancel', e => { if (!localStorage.getItem('nome')) e.preventDefault(); });
 $('#trocar-nome').addEventListener('click', e => { e.preventDefault(); pedirNome(true); });
 
@@ -99,7 +123,7 @@ function renderLista() {
   const itens = ordenarAlfabetica(filtrarItens(estado.itens, busca));
   const pendentes = itens.filter(i => !i.pego_por);
   const pegos = itens.filter(i => i.pego_por);
-  const lojaId = localStorage.getItem('estou') || '';
+  const lojaId = estouAtual();
   const nomeLoja = curto(lojas.find(l => l.loja_id === lojaId)?.nome ?? '');
   if (lojaId && nomeLoja) {
     const { naLoja, fora } = separarPorLoja(pendentes, lojaId, produtos, precos, lojas);
@@ -153,7 +177,7 @@ function renderItem(item, naLoja = null) {
   const detalhe = aberto ? `
     <div class="detalhe">
       ${linhas.length ? `<table>${linhas.map(l => `
-        <tr class="${l.barato ? 'barato' : ''} ${l.loja_id === localStorage.getItem('estou') ? 'aqui' : ''}">
+        <tr class="${l.barato ? 'barato' : ''} ${l.loja_id === estouAtual() ? 'aqui' : ''}">
           <td class="loja">${l.barato ? '<span class="selo-barato">★ mais barato</span>' : ''}${esc(curto(l.loja_nome))}
             <small>${esc(l.nome)} · ${ddmm(l.data)}${l.origem === 'placa' ? ' <span class="selo">oferta</span>' : ''}</small></td>
           <td class="preco">${brl(l.preco)}${l.unidade === 'KG' ? '<small>/kg</small>' : ''}</td>
@@ -183,9 +207,18 @@ $('#itens').addEventListener('click', async e => {
   }
   if (t.dataset.marcar) {
     const item = estado.itens.find(i => i.id === t.dataset.marcar);
+    let loja = null;
+    if (t.checked) {
+      if (!estouBruto()) {
+        const resposta = await perguntarLoja();
+        if (resposta === undefined) { t.checked = false; return; } // fechou sem responder: não marca
+        escolherEstou(resposta || '-');
+      }
+      loja = estouAtual() || null;
+    }
     item.pego_por = t.checked ? localStorage.getItem('nome') : null;
     renderLista();
-    await api.marcar(item.id, item.pego_por).catch(() => alert('Não consegui salvar. Verifique a internet.'));
+    await api.marcar(item.id, item.pego_por, loja).catch(() => alert('Não consegui salvar. Verifique a internet.'));
     return atualizar();
   }
   if (t.dataset.remover) {
@@ -197,7 +230,7 @@ $('#itens').addEventListener('click', async e => {
 });
 
 $('#limpar').addEventListener('click', async () => {
-  if (!confirm('Tirar da lista todos os itens já pegos?')) return;
+  if (!confirm('Tirar da lista os itens já pegos? Eles continuam no histórico.')) return;
   await api.limparComprados().catch(() => alert('Não consegui limpar. Verifique a internet.'));
   atualizar();
 });
@@ -251,12 +284,17 @@ async function incluir(item) {
 
 function prepararFotos() {
   const sel = $('#loja-foto');
-  if (sel.options.length) return;
-  sel.innerHTML = estado.base.lojas.map(l => `<option value="${esc(l.loja_id)}">${esc(curto(l.nome))}</option>`).join('')
-    + '<option value="">Outra…</option>';
+  if (!sel.options.length) {
+    sel.innerHTML = '<option value="" disabled>Escolha a loja…</option>'
+      + estado.base.lojas.map(l => `<option value="${esc(l.loja_id)}">${esc(curto(l.nome))}</option>`).join('')
+      + '<option value="outra">Outra…</option>';
+  }
+  // Loja vazia por padrão (evita foto com loja errada); só vem preenchida se "Estou no:" é recente.
+  sel.value = estouAtual();
+  $('#loja-outra').hidden = sel.value !== 'outra';
 }
 
-$('#loja-foto').addEventListener('change', e => { $('#loja-outra').hidden = e.target.value !== ''; });
+$('#loja-foto').addEventListener('change', e => { $('#loja-outra').hidden = e.target.value !== 'outra'; });
 
 async function reduzir(arquivo) {
   const img = await createImageBitmap(arquivo);
@@ -272,14 +310,21 @@ $('#arquivo-foto').addEventListener('change', async e => {
   const arquivos = [...e.target.files];
   if (!arquivos.length) return;
   const tipo = new FormData($('#form-foto')).get('tipo');
-  const loja = $('#loja-foto').value || $('#loja-outra').value.trim() || 'não informada';
+  const escolhida = $('#loja-foto').value;
+  const loja = escolhida === 'outra' ? $('#loja-outra').value.trim() : escolhida;
   const obs = $('#obs-foto').value.trim();
   const status = $('#status-foto');
+  if (!loja) {
+    status.textContent = escolhida === 'outra' ? 'Escreva o nome da loja.' : 'Escolha a loja da foto.';
+    e.target.value = '';
+    return;
+  }
   let enviadas = 0;
   for (const arq of arquivos) {
     status.textContent = `Enviando ${enviadas + 1} de ${arquivos.length}…`;
     try {
-      await api.enviarFoto(await reduzir(arq), { tipo, loja, obs });
+      await api.enviarFoto(await reduzir(arq), { tipo, loja, obs, enviado_por: localStorage.getItem('nome'),
+        tirada_em: arq.lastModified ? new Date(arq.lastModified).toISOString() : null });
       enviadas++;
     } catch (err) {
       status.textContent = `Falhou: ${err.message}`;
@@ -313,7 +358,7 @@ window.addEventListener('hashchange', () => location.reload());
 inicio().catch(() => aviso('Algo deu errado ao abrir a lista. Recarregue a página.'));
 
 $('#estou').addEventListener('change', e => {
-  localStorage.setItem('estou', e.target.value);
+  escolherEstou(e.target.value);
   renderLista();
   window.scrollTo({ top: 0 });
 });
@@ -336,3 +381,31 @@ $('#renomear').addEventListener('click', async e => {
 });
 
 $('#busca').addEventListener('input', () => renderLista());
+
+// ---------- pergunta de loja ----------
+
+// Resolve com loja_id, '' (outra loja / não está comprando) ou undefined (fechou sem responder).
+function perguntarLoja() {
+  const dlg = $('#dlg-loja');
+  const { lojas } = estado.base;
+  $('#lojas-pergunta').innerHTML = lojas.map(l =>
+    `<button type="button" data-loja="${esc(l.loja_id)}">${esc(curto(l.nome))}</button>`).join('');
+  $('#perto').hidden = true;
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => {
+      const id = lojaProxima({ lat: p.coords.latitude, lng: p.coords.longitude }, lojas);
+      const b = id && dlg.querySelector(`[data-loja="${CSS.escape(id)}"]`);
+      if (!b || !dlg.open) return;
+      b.classList.add('perto');
+      $('#perto').hidden = false;
+    }, () => {}, { timeout: 5000, maximumAge: 120000 });
+  }
+  dlg.showModal();
+  return new Promise(resolve => {
+    const fim = valor => { dlg.removeEventListener('click', clique); dlg.removeEventListener('close', fechou); if (dlg.open) dlg.close(); resolve(valor); };
+    const clique = e => { const b = e.target.closest('[data-loja]'); if (b) fim(b.dataset.loja); };
+    const fechou = () => fim(undefined);
+    dlg.addEventListener('click', clique);
+    dlg.addEventListener('close', fechou);
+  });
+}

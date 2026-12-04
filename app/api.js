@@ -28,7 +28,7 @@ async function tudo(tabela, colunas) {
 
 export async function carregarBase() {
   const [lojas, produtos, precos] = await Promise.all([
-    tudo('lojas', 'loja_id,nome,mapa'),
+    tudo('lojas', 'loja_id,nome,mapa,lat,lng'),
     tudo('produtos', 'produto_id,nome,categoria,marca'),
     tudo('precos', 'produto_id,loja_id,data,preco,unidade,origem'),
   ]);
@@ -36,7 +36,19 @@ export async function carregarBase() {
 }
 
 export const listar = async () =>
-  ok(await sb.from('lista').select('*').order('criado_em'));
+  ok(await sb.from('lista').select('*').eq('arquivado', false).order('criado_em'));
+
+// Histórico: tudo que já foi marcado como pego, inclusive o que já saiu da lista.
+export const listarHistorico = () =>
+  tudo('lista', 'id,texto,produto_id,categoria,pego_por,pego_em,loja_id').then(l => l.filter(i => i.pego_por));
+
+export const listarCupons = () => tudo('cupons', 'cupom_id,loja_id,data,total');
+
+export const corrigirLoja = async (ids, loja_id) =>
+  ok(await sb.from('lista').update({ loja_id }).in('id', ids));
+
+export const registrarAcesso = async (nome, aparelho) =>
+  ok(await sb.from('acessos').insert({ nome, aparelho }));
 
 export const adicionar = async item => ok(await sb.from('lista').insert(item));
 
@@ -45,11 +57,15 @@ export const renomearLoja = async (loja_id, nome) =>
 
 export const remover = async id => ok(await sb.from('lista').delete().eq('id', id));
 
-export const marcar = async (id, nome) =>
-  ok(await sb.from('lista').update({ pego_por: nome }).eq('id', id));
+// Marcar = comprado: quem, quando e onde. Desmarcar (nome null) desfaz os três.
+export const marcar = async (id, nome, loja_id = null) =>
+  ok(await sb.from('lista').update(nome
+    ? { pego_por: nome, pego_em: new Date().toISOString(), loja_id }
+    : { pego_por: null, pego_em: null, loja_id: null }).eq('id', id));
 
+// Tira os pegos da tela sem apagar: continuam no histórico.
 export const limparComprados = async () =>
-  ok(await sb.from('lista').delete().not('pego_por', 'is', null));
+  ok(await sb.from('lista').update({ arquivado: true }).not('pego_por', 'is', null).eq('arquivado', false));
 
 export const listarTermos = async () =>
   ok(await sb.from('termos').select('texto')).map(t => t.texto);
@@ -57,11 +73,11 @@ export const listarTermos = async () =>
 export const salvarTermo = async texto =>
   ok(await sb.from('termos').upsert({ texto }, { onConflict: 'texto', ignoreDuplicates: true }));
 
-export async function enviarFoto(blob, { tipo, loja, obs }) {
+export async function enviarFoto(blob, { tipo, loja, obs, enviado_por, tirada_em }) {
   const dia = new Date().toISOString().slice(0, 10);
   const caminho = `${dia}/${crypto.randomUUID()}.jpg`;
   ok(await sb.storage.from('fotos').upload(caminho, blob, { contentType: 'image/jpeg' }));
-  ok(await sb.from('fotos').insert({ caminho, tipo, loja, obs: obs || null }));
+  ok(await sb.from('fotos').insert({ caminho, tipo, loja, obs: obs || null, enviado_por: enviado_por || null, tirada_em: tirada_em || null }));
 }
 
 export const listarFotos = async () =>

@@ -145,3 +145,10 @@ h2 { font-size: 1rem; margin: 20px 2px 8px; }
 .busca:not(:placeholder-shown) { border-color: var(--verde); }
 [hidden] { display: none !important; }
 a.renomear { text-decoration: none; }
+
+/* pergunta de loja */
+.dlg-loja button { margin-top: 8px; background: #fff; color: var(--verde); border: 2px solid var(--verde); }
+.dlg-loja button.perto { background: var(--verde); color: #fff; }
+.dlg-loja button.perto::before { content: '📍 '; }
+.dlg-loja button.secundario { border-color: var(--linha); color: inherit; font-weight: 400; }
+.dlg-loja .perto-aviso { font-weight: 400; font-size: .85rem; opacity: .8; }
