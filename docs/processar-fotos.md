@@ -1,4 +1,4 @@
-# Processar fotos pendentes (tarefa agendada de sexta)
+# Processar fotos pendentes (tarefa agendada diária)
 
 A tarefa roda na nuvem, sem a pasta `dados/`. Tudo é lido e gravado direto no Supabase
 com `scripts/nuvem.mjs`, que usa a variável de ambiente `SUPABASE_SERVICE_KEY`.

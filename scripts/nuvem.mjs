@@ -1,4 +1,4 @@
-// Usado pela tarefa agendada de sexta (roda na nuvem, sem a pasta dados/).
+// Usado pela tarefa agendada diária (roda na nuvem, sem a pasta dados/).
 //   node scripts/nuvem.mjs baixar          -> _scratch/nuvem/: pendentes.json, referencia.json e fotos/
 //   node scripts/nuvem.mjs gravar ARQUIVO  -> grava produtos/preços e marca as fotos como processadas
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
