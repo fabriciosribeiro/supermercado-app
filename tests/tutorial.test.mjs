@@ -26,3 +26,10 @@ test('comprasDoMes traz só as compras daquele mês, mais recentes primeiro', ()
     [['2026-12-03', 'Loja B', 30], ['2026-12-01', 'Loja A', 50]]);
   assert.deepEqual(comprasDoMes(idas, '2026-10'), []);
 });
+
+test('primeira tela avisa que é versão de teste', () => {
+  for (const completa of [true, false]) {
+    const [p] = passosTutorial({ completa });
+    assert.match(p.titulo + p.texto, /versão de teste/i);
+  }
+});

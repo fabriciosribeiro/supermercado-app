@@ -263,7 +263,7 @@ export function comprasDoMes(idas, mes) {
 // Tutorial do primeiro acesso. O passo do Histórico só aparece para quem tem o link da casa.
 export function passosTutorial({ completa }) {
   const passos = [
-    { icone: '🛒', titulo: 'Lista compartilhada', texto: 'O que alguém adiciona aparece na hora para todos que usam este link.' },
+    { icone: '🧪', titulo: 'Versão de teste', texto: 'Este app ainda é uma versão de teste inicial e pode mudar.' },
     { icone: '➕', titulo: 'Adicionar e comparar', texto: 'Digite o item no campo "+ adicionar item…". Toque no nome dele para ver o preço em cada mercado. A ★ mostra onde está mais barato.' },
     { icone: '📍', titulo: 'Estou no:', texto: 'No mercado, escolha a loja em "Estou no:". A lista separa o que tem preço ali do que é mais barato em outro lugar.' },
     { icone: '✅', titulo: 'Marcar o que pegou', texto: 'Toque no quadradinho ao pegar o item. O app pergunta em que loja você está e, se permitir, sugere a mais perto.' },

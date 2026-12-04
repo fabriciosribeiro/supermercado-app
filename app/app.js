@@ -1,7 +1,7 @@
-import * as api from './api.js?v=10';
+import * as api from './api.js?v=11';
 import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima,
-  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus, comprasDoMes, passosTutorial } from './logica.js?v=10';
-import { graficoSVG } from './grafico.js?v=10';
+  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus, comprasDoMes, passosTutorial } from './logica.js?v=11';
+import { graficoSVG } from './grafico.js?v=11';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
