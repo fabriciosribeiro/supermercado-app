@@ -26,3 +26,27 @@ test('montarLinhas recusa item sem categoria ou com unidade inválida', () => {
   assert.throws(() => montarLinhas({ itens: [{ ...item, categoria: '' }] }), /categoria/);
   assert.throws(() => montarLinhas({ itens: [{ ...item, unidade: 'G' }] }), /unidade/);
 });
+
+import { montarCupons } from '../scripts/nuvem-linhas.mjs';
+
+const cupom = { cupom_id: 'C-rufino_tancredo-00264666', foto_id: 'f1', loja_id: 'rufino_tancredo', data: '2026-12-04', total: 497.59, numero: '00264666' };
+
+test('montarCupons marca repetido pelo número', () => {
+  const r = montarCupons([cupom], [{ cupom_id: 'C10', loja_id: 'rufino_tancredo', data: '2026-12-04', total: 497.59, numero: '00264666' }], []);
+  assert.deepEqual(r.novos, []);
+  assert.deepEqual(r.repetidos, [cupom.cupom_id]);
+});
+
+test('montarCupons marca repetido por loja+data+total quando não há número', () => {
+  const semNumero = { ...cupom, numero: null };
+  const r = montarCupons([semNumero, { ...semNumero, cupom_id: 'C-x-2', foto_id: 'f2' }], [], []);
+  assert.equal(r.novos.length, 1);
+  assert.deepEqual(r.repetidos, ['C-x-2']);
+});
+
+test('montarCupons copia enviado_por da foto e aceita cupom diferente', () => {
+  const r = montarCupons([cupom], [{ cupom_id: 'C9', loja_id: 'rufino_tancredo', data: '2026-12-04', total: 10, numero: '1' }], [{ id: 'f1', enviado_por: 'Ana' }]);
+  assert.equal(r.novos.length, 1);
+  assert.equal(r.novos[0].enviado_por, 'Ana');
+  assert.equal(r.novos[0].numero, '00264666');
+});
