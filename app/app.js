@@ -1,7 +1,7 @@
-import * as api from './api.js?v=8';
+import * as api from './api.js?v=9';
 import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima,
-  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js?v=8';
-import { graficoSVG } from './grafico.js?v=8';
+  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js?v=9';
+import { graficoSVG } from './grafico.js?v=9';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -55,6 +55,8 @@ async function inicio() {
     localStorage.removeItem('chave');
     return aviso('Link inválido — peça o link completo (com #chave=…).');
   }
+  // Histórico só no link da casa; o banco também bloqueia esses dados para o link de visitante.
+  $('nav button[data-aba=historico]').hidden = !(await api.chaveCompleta().catch(() => false));
   pedirNome();
   registrarAcesso();
   abrirAba('lista');

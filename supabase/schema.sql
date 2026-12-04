@@ -114,3 +114,24 @@ revoke all on function public.config_ler(text) from public, anon, authenticated;
 revoke all on function public.config_gravar(text, text) from public, anon, authenticated;
 grant execute on function public.config_ler(text) to service_role;
 grant execute on function public.config_gravar(text, text) to service_role;
+
+-- Duas chaves (2026-12-04): 'chave' = acesso completo (casa); 'chave_visitante' = link compartilhado,
+-- vê e usa a lista atual e os preços, mas não o histórico (itens arquivados, cupons).
+create or replace function public.chave_ok() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(current_setting('request.headers', true)::json->>'x-chave', '') <> ''
+     and coalesce(current_setting('request.headers', true)::json->>'x-chave', '')
+         in (select valor from private.config where nome in ('chave', 'chave_visitante'));
+$$;
+create or replace function public.chave_completa() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(current_setting('request.headers', true)::json->>'x-chave', '') <> ''
+     and coalesce(current_setting('request.headers', true)::json->>'x-chave', '')
+         = (select valor from private.config where nome = 'chave');
+$$;
+grant execute on function public.chave_completa() to anon;
+drop policy if exists tudo on public.lista;
+create policy tudo on public.lista for all
+  using (public.chave_completa() or (public.chave_ok() and not arquivado))
+  with check (public.chave_ok());
+drop policy if exists ler on public.cupons; create policy ler on public.cupons for select using (public.chave_completa());

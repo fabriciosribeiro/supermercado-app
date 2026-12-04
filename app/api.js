@@ -1,7 +1,7 @@
 // Acesso ao Supabase. Toda chamada leva o header x-chave, conferido pelas políticas RLS.
 // supabase-js 2.49.1 servido do próprio repositório (app/vendor), carregado em index.html.
 const { createClient } = globalThis.supabase;
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=8';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=9';
 
 let sb;
 
@@ -34,6 +34,9 @@ export async function carregarBase() {
   ]);
   return { lojas, produtos, precos };
 }
+
+// true = link da casa (vê o histórico); false = link de visitante.
+export const chaveCompleta = async () => ok(await sb.rpc('chave_completa')) === true;
 
 export const listar = async () =>
   ok(await sb.from('lista').select('*').eq('arquivado', false).order('criado_em'));
