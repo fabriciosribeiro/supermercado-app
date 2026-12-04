@@ -1,11 +1,13 @@
 import { chaveProduto } from './chave-produto.mjs';
 
 // Converte o lançamento escrito pelo agente agendado em linhas de produtos e precos.
-export function montarLinhas({ itens }) {
+// repetidos: cupom_id de cupons já gravados (outra foto do mesmo cupom) — seus itens não entram de novo.
+export function montarLinhas({ itens }, repetidos = []) {
   const produtos = new Map();
   const precos = [];
   const porFoto = {};
   for (const i of itens) {
+    if (i.cupom_id && repetidos.includes(i.cupom_id)) continue;
     if (!i.categoria) throw new Error(`Sem categoria: ${i.descricao}`);
     if (!['UN', 'KG'].includes(i.unidade)) throw new Error(`unidade inválida (${i.unidade}): ${i.descricao}`);
     if (!(i.preco > 0) || !i.loja_id || !i.data || !['cupom', 'placa'].includes(i.origem)) throw new Error(`Item incompleto: ${JSON.stringify(i)}`);

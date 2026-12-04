@@ -37,16 +37,17 @@ async function baixar() {
 
 async function gravar(arquivo) {
   const entrada = JSON.parse(readFileSync(arquivo, 'utf8'));
-  const { produtos, precos } = montarLinhas(entrada);
+  // Cupons primeiro (só leitura): valida e acha os repetidos antes de gravar qualquer coisa.
+  const fotos = (entrada.fotos ?? []).length ? await rest(`fotos?id=in.(${entrada.fotos.join(',')})&select=id,enviado_por`) : [];
+  const { novos, repetidos } = montarCupons(entrada.cupons, await rest('cupons?select=cupom_id,loja_id,data,total,numero'), fotos);
+  const { produtos, precos } = montarLinhas(entrada, repetidos);
   const post = (t, linhas, resolucao) => rest(`${t}?on_conflict=${t === 'produtos' ? 'produto_id' : 'ref'}`, {
     method: 'POST', headers: { Prefer: `resolution=${resolucao},return=minimal` }, body: JSON.stringify(linhas) });
   // Produto que já existe mantém nome/categoria da base (curados à mão).
   if (produtos.length) await post('produtos', produtos, 'ignore-duplicates');
   if (precos.length) await post('precos', precos, 'merge-duplicates');
-  const fotos = (entrada.fotos ?? []).length ? await rest(`fotos?id=in.(${entrada.fotos.join(',')})&select=id,enviado_por`) : [];
-  const { novos, repetidos } = montarCupons(entrada.cupons, await rest('cupons?select=cupom_id,loja_id,data,total,numero'), fotos);
   if (novos.length) await rest('cupons?on_conflict=cupom_id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(novos) });
-  if (repetidos.length) console.log(`Cupons repetidos, não gravados: ${repetidos.join(', ')}`);
+  if (repetidos.length) console.log(`Cupons repetidos, não gravados (nem seus itens): ${repetidos.join(', ')}`);
   const ids = entrada.fotos ?? [];
   if (ids.length) await rest(`fotos?id=in.(${ids.join(',')})`, { method: 'PATCH', body: JSON.stringify({ status: 'processada' }) });
   console.log(`${produtos.length} produtos, ${precos.length} preços, ${novos.length} cupons gravados; ${ids.length} fotos marcadas como processadas.`);

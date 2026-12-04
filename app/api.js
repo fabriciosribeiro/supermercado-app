@@ -1,7 +1,7 @@
 // Acesso ao Supabase. Toda chamada leva o header x-chave, conferido pelas políticas RLS.
 // supabase-js 2.49.1 servido do próprio repositório (app/vendor), carregado em index.html.
 const { createClient } = globalThis.supabase;
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=8';
 
 let sb;
 
@@ -55,7 +55,10 @@ export const adicionar = async item => ok(await sb.from('lista').insert(item));
 export const renomearLoja = async (loja_id, nome) =>
   ok(await sb.from('lojas').update({ nome }).eq('loja_id', loja_id));
 
-export const remover = async id => ok(await sb.from('lista').delete().eq('id', id));
+// Item já comprado sai da lista mas fica no histórico; item não comprado é apagado.
+export const remover = async (id, pego) => ok(await (pego
+  ? sb.from('lista').update({ arquivado: true }).eq('id', id)
+  : sb.from('lista').delete().eq('id', id)));
 
 // Marcar = comprado: quem, quando e onde. Desmarcar (nome null) desfaz os três.
 export const marcar = async (id, nome, loja_id = null) =>

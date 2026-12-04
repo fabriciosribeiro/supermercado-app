@@ -1,7 +1,7 @@
-import * as api from './api.js';
+import * as api from './api.js?v=8';
 import { resolverItem, comparacao, resumoLojas, sugestoes, separarPorLoja, ordenarAlfabetica, filtrarItens, estouValido, lojaProxima,
-  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js';
-import { graficoSVG } from './grafico.js';
+  seriePrecos, idasDoHistorico, gastoPorMes, frequentes, diaManaus } from './logica.js?v=8';
+import { graficoSVG } from './grafico.js?v=8';
 
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -251,9 +251,10 @@ $('#itens').addEventListener('click', async e => {
     return atualizar();
   }
   if (t.dataset.remover) {
+    const pego = !!estado.itens.find(i => i.id === t.dataset.remover)?.pego_por;
     estado.itens = estado.itens.filter(i => i.id !== t.dataset.remover);
     renderLista();
-    await api.remover(t.dataset.remover).catch(() => alert('Não consegui remover. Verifique a internet.'));
+    await api.remover(t.dataset.remover, pego).catch(() => alert('Não consegui remover. Verifique a internet.'));
     return atualizar();
   }
 });

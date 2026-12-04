@@ -50,3 +50,9 @@ test('montarCupons copia enviado_por da foto e aceita cupom diferente', () => {
   assert.equal(r.novos[0].enviado_por, 'Ana');
   assert.equal(r.novos[0].numero, '00264666');
 });
+
+test('montarLinhas descarta itens de cupom repetido', () => {
+  const c = { ...item, origem: 'cupom', cupom_id: 'C-dup' };
+  const { precos } = montarLinhas({ itens: [c, { ...item, cupom_id: 'C-ok', origem: 'cupom', descricao: 'ASA FGO KG' }] }, ['C-dup']);
+  assert.deepEqual(precos.map(p => p.cupom_id), ['C-ok']);
+});
