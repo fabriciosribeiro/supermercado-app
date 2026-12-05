@@ -70,7 +70,10 @@ async function avisar(arquivo) {
   const agora = new Date().toISOString();
   const acessos = await rest(`acessos?select=nome&quando=gt.${encodeURIComponent(new Date(desde).toISOString())}&order=quando`);
   const novos = nomesNovos(acessos.map(a => a.nome), conhecidos);
-  const texto = mensagemAviso({ resumo, novos, totalPessoas: conhecidos.length + novos.length });
+  // Quem enviou as fotos desde o último aviso (nome digitado na página, visitante ou da casa).
+  const fotos = resumo.trim() ? await rest(`fotos?select=enviado_por&criado_em=gt.${encodeURIComponent(new Date(desde).toISOString())}`) : [];
+  const enviadores = fotos.map(f => f.enviado_por || 'sem nome');
+  const texto = mensagemAviso({ resumo, novos, totalPessoas: conhecidos.length + novos.length, enviadores });
   if (texto) {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

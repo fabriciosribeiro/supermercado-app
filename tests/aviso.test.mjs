@@ -23,3 +23,13 @@ test('mensagemAviso traz o resumo das fotos', () => {
   assert.match(m, /3 fotos processadas/);
   assert.doesNotMatch(m, /pessoas/);
 });
+
+test('mensagemAviso diz quem enviou as fotos, com a quantidade de cada um', () => {
+  const m = mensagemAviso({ resumo: '3 fotos processadas', novos: [], totalPessoas: 2, enviadores: ['Ana', 'Fabrício', 'ana', 'Ana'] });
+  assert.match(m, /Fotos enviadas por: Ana \(3\), Fabrício \(1\)/);
+});
+
+test('mensagemAviso sem fotos não fala de quem enviou', () => {
+  const m = mensagemAviso({ resumo: '', novos: ['Bia'], totalPessoas: 3, enviadores: [] });
+  assert.doesNotMatch(m, /enviadas por/);
+});
